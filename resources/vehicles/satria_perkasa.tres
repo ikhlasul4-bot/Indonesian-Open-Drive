@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "satria_perkasa"
+display_name = "Satria Perkasa 4x4"
+brand = "Satria"
+category = "suv"
+price = 255000000
+required_level = 4
+description = "Body-on-frame diesel SUV with full-time four-wheel drive. King of the mountain roads."
+default_color = Color(0.1843, 0.1843, 0.2000, 1)
+length = 4.8
+width = 1.86
+height = 1.84
+wheelbase = 2.75
+track = 1.55
+wheel_radius = 0.38
+tire_width = 0.255
+ground_clearance = 0.26
+hood_length = 1.12
+windshield_length = 0.78
+roof_end = 0.38
+rear_glass_length = 0.1
+belt_height = 1.2
+nose_height = 1.08
+tail_height = 1.3
+rear_style = "suv"
+roundness = 0.4
+grille_style = 3
+has_roof_rails = true
+mass = 2000.0
+engine_torque = 450.0
+max_rpm = 4200.0
+gear_ratios = PackedFloat32Array(3.6, 2.1, 1.4, 1.0, 0.75, 0.62)
+final_drive = 3.7
+drive = "awd"
+top_speed_kmh = 186.0
+grip = 1.05
+steer_angle = 33.0
+suspension_stiffness = 50.0
+suspension_damping = 4.4
+suspension_travel = 0.27
+brake_force = 1.1
+drift_tendency = 0.5
+engine_sound = "diesel"

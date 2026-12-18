@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rajawali_keluarga"
+display_name = "Rajawali Keluarga"
+brand = "Rajawali"
+category = "mpv"
+price = 72000000
+required_level = 1
+description = "Seven seats for the price of a hatchback. Mudik-ready budget family MPV."
+default_color = Color(0.6039, 0.6392, 0.6784, 1)
+length = 4.11
+width = 1.66
+height = 1.6
+wheelbase = 2.53
+track = 1.43
+wheel_radius = 0.29
+tire_width = 0.175
+ground_clearance = 0.18
+hood_length = 0.82
+windshield_length = 0.8
+roof_end = 0.18
+rear_glass_length = 0.18
+belt_height = 0.98
+nose_height = 0.78
+tail_height = 1.05
+rear_style = "hatch"
+roundness = 0.5
+grille_style = 0
+mass = 1010.0
+engine_torque = 113.0
+max_rpm = 6200.0
+gear_ratios = PackedFloat32Array(3.5, 2.0, 1.36, 1.0, 0.8)
+final_drive = 4.6
+drive = "fwd"
+top_speed_kmh = 158.0
+grip = 0.96
+steer_angle = 35.0
+suspension_stiffness = 33.0
+suspension_damping = 2.8
+suspension_travel = 0.19
+brake_force = 0.95
+drift_tendency = 0.5
+engine_sound = "small"

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "kencana_lincah"
+display_name = "Kencana Lincah S"
+brand = "Kencana"
+category = "hatch"
+price = 48000000
+required_level = 1
+description = "The sporty twin of the Mungil: bigger engine, stiffer springs and a cheeky rear wing."
+default_color = Color(0.9098, 0.6392, 0.0902, 1)
+length = 3.79
+width = 1.66
+height = 1.51
+wheelbase = 2.45
+track = 1.43
+wheel_radius = 0.3
+tire_width = 0.185
+ground_clearance = 0.15
+hood_length = 0.74
+windshield_length = 0.8
+roof_end = 0.32
+rear_glass_length = 0.3
+belt_height = 0.92
+nose_height = 0.7
+tail_height = 0.96
+rear_style = "hatch"
+roundness = 0.55
+grille_style = 1
+mass = 880.0
+engine_torque = 113.0
+max_rpm = 6800.0
+gear_ratios = PackedFloat32Array(3.25, 1.95, 1.36, 1.03, 0.84)
+final_drive = 4.3
+drive = "fwd"
+top_speed_kmh = 168.0
+grip = 1.06
+steer_angle = 35.0
+suspension_stiffness = 38.0
+suspension_damping = 3.0
+suspension_travel = 0.16
+brake_force = 1.05
+drift_tendency = 0.65
+engine_sound = "sport"

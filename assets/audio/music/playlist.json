@@ -1,0 +1,35 @@
+{
+ "_doc": "Tracks listed here play in this order. Any other .ogg/.mp3/.wav dropped in this folder is added automatically.",
+ "tracks": [
+  {
+   "file": "senja_di_sawah.ogg",
+   "title": "Senja di Sawah",
+   "artist": "IOR Studio",
+   "genre": "Lo-fi"
+  },
+  {
+   "file": "jalan_tol_malam.ogg",
+   "title": "Jalan Tol Malam",
+   "artist": "IOR Studio",
+   "genre": "Chill electronic"
+  },
+  {
+   "file": "kabut_seruni.ogg",
+   "title": "Kabut Seruni",
+   "artist": "IOR Studio",
+   "genre": "Ambient"
+  },
+  {
+   "file": "gamelan_pagi.ogg",
+   "title": "Gamelan Pagi",
+   "artist": "IOR Studio",
+   "genre": "Relaxing instrumental"
+  },
+  {
+   "file": "pulang_kampung.ogg",
+   "title": "Pulang Kampung",
+   "artist": "IOR Studio",
+   "genre": "Calm driving"
+  }
+ ]
+}

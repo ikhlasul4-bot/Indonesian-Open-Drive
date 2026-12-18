@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rajawali_sahabat"
+display_name = "Rajawali Sahabat"
+brand = "Rajawali"
+category = "mpv"
+price = 115000000
+required_level = 2
+description = "The nation's favourite MPV. Rear-drive, honest and endlessly practical."
+default_color = Color(0.1098, 0.1098, 0.1216, 1)
+length = 4.39
+width = 1.73
+height = 1.7
+wheelbase = 2.75
+track = 1.47
+wheel_radius = 0.31
+tire_width = 0.185
+ground_clearance = 0.2
+hood_length = 0.88
+windshield_length = 0.86
+roof_end = 0.2
+rear_glass_length = 0.2
+belt_height = 1.02
+nose_height = 0.82
+tail_height = 1.1
+rear_style = "hatch"
+roundness = 0.45
+grille_style = 2
+mass = 1150.0
+engine_torque = 138.0
+max_rpm = 6300.0
+gear_ratios = PackedFloat32Array(3.6, 2.05, 1.38, 1.0, 0.81)
+final_drive = 4.3
+drive = "rwd"
+top_speed_kmh = 172.0
+grip = 0.98
+steer_angle = 34.0
+suspension_stiffness = 36.0
+suspension_damping = 3.0
+suspension_travel = 0.2
+brake_force = 1.0
+drift_tendency = 0.75
+engine_sound = "medium"

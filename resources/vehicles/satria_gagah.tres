@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "satria_gagah"
+display_name = "Satria Gagah Sport"
+brand = "Satria"
+category = "suv"
+price = 290000000
+required_level = 5
+description = "Muscular adventure SUV with sharp styling and the most powerful engine in the range."
+default_color = Color(0.3647, 0.4000, 0.4392, 1)
+length = 4.79
+width = 1.82
+height = 1.83
+wheelbase = 2.8
+track = 1.52
+wheel_radius = 0.37
+tire_width = 0.255
+ground_clearance = 0.25
+hood_length = 1.08
+windshield_length = 0.86
+roof_end = 0.45
+rear_glass_length = 0.14
+belt_height = 1.16
+nose_height = 1.0
+tail_height = 1.24
+rear_style = "suv"
+roundness = 0.3
+grille_style = 2
+has_roof_rails = true
+mass = 1950.0
+engine_torque = 470.0
+max_rpm = 4500.0
+gear_ratios = PackedFloat32Array(3.5, 2.1, 1.4, 1.0, 0.75, 0.6)
+final_drive = 3.6
+drive = "awd"
+top_speed_kmh = 195.0
+grip = 1.08
+steer_angle = 33.0
+suspension_stiffness = 52.0
+suspension_damping = 4.5
+suspension_travel = 0.25
+brake_force = 1.15
+drift_tendency = 0.55
+engine_sound = "diesel"

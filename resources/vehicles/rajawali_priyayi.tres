@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rajawali_priyayi"
+display_name = "Rajawali Priyayi"
+brand = "Rajawali"
+category = "mpv"
+price = 195000000
+required_level = 3
+description = "Premium diesel MPV — the executive's choice for long-distance comfort."
+default_color = Color(0.4784, 0.1216, 0.2392, 1)
+length = 4.75
+width = 1.83
+height = 1.8
+wheelbase = 2.85
+track = 1.55
+wheel_radius = 0.34
+tire_width = 0.215
+ground_clearance = 0.18
+hood_length = 1.02
+windshield_length = 0.92
+roof_end = 0.22
+rear_glass_length = 0.22
+belt_height = 1.06
+nose_height = 0.9
+tail_height = 1.18
+rear_style = "hatch"
+roundness = 0.5
+grille_style = 3
+mass = 1720.0
+engine_torque = 343.0
+max_rpm = 4400.0
+gear_ratios = PackedFloat32Array(3.6, 2.1, 1.4, 1.0, 0.71, 0.6)
+final_drive = 3.9
+drive = "rwd"
+top_speed_kmh = 182.0
+grip = 1.02
+steer_angle = 33.0
+suspension_stiffness = 44.0
+suspension_damping = 3.9
+suspension_travel = 0.2
+brake_force = 1.05
+drift_tendency = 0.6
+engine_sound = "diesel"

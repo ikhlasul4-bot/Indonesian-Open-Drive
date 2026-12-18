@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rajawali_serbaguna"
+display_name = "Rajawali Serbaguna"
+brand = "Rajawali"
+category = "van"
+price = 62000000
+required_level = 1
+description = "Flat-nosed people mover and workhorse of every pasar. Slow, tall, and surprisingly fun."
+default_color = Color(0.9490, 0.9490, 0.9412, 1)
+length = 4.05
+width = 1.66
+height = 1.92
+wheelbase = 2.65
+track = 1.42
+wheel_radius = 0.3
+tire_width = 0.175
+ground_clearance = 0.18
+hood_length = 0.1
+windshield_length = 0.4
+roof_end = 0.05
+rear_glass_length = 0.05
+belt_height = 1.08
+nose_height = 1.02
+tail_height = 1.75
+rear_style = "van"
+roundness = 0.25
+grille_style = 2
+mass = 1100.0
+engine_torque = 128.0
+max_rpm = 6000.0
+gear_ratios = PackedFloat32Array(4.1, 2.2, 1.5, 1.0, 0.82)
+final_drive = 4.9
+drive = "rwd"
+top_speed_kmh = 138.0
+grip = 0.92
+steer_angle = 38.0
+suspension_stiffness = 36.0
+suspension_damping = 3.0
+suspension_travel = 0.2
+brake_force = 0.9
+drift_tendency = 0.7
+engine_sound = "medium"

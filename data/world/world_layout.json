@@ -1,0 +1,2314 @@
+{
+ "version": 1,
+ "zones": [
+  {
+   "type": "city",
+   "rect": [
+    1760,
+    -1240,
+    3240,
+    240
+   ]
+  },
+  {
+   "type": "suburb",
+   "rect": [
+    920,
+    -1000,
+    1760,
+    240
+   ]
+  },
+  {
+   "type": "highway",
+   "rect": [
+    -3300,
+    -1800,
+    2300,
+    -1500
+   ]
+  }
+ ],
+ "mountains": [
+  {
+   "x": -2350,
+   "z": -3300,
+   "r": 1500,
+   "h": 420
+  },
+  {
+   "x": -1100,
+   "z": -3500,
+   "r": 1000,
+   "h": 300
+  },
+  {
+   "x": -3400,
+   "z": -2500,
+   "r": 900,
+   "h": 260
+  },
+  {
+   "x": -2700,
+   "z": -2100,
+   "r": 600,
+   "h": 120
+  },
+  {
+   "x": 600,
+   "z": -3000,
+   "r": 1300,
+   "h": 180
+  }
+ ],
+ "name": "Pulau Arunika",
+ "bounds": [
+  -3800,
+  -4000,
+  3600,
+  2400
+ ],
+ "sea_level": 0.0,
+ "nodes": [
+  {
+   "id": "C00",
+   "x": 1900.0,
+   "z": -1100.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C01",
+   "x": 1900.0,
+   "z": -860.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C02",
+   "x": 1900.0,
+   "z": -620.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C03",
+   "x": 1900.0,
+   "z": -380.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C04",
+   "x": 1900.0,
+   "z": -140.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C05",
+   "x": 1900.0,
+   "z": 100.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C10",
+   "x": 2140.0,
+   "z": -1100.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C11",
+   "x": 2140.0,
+   "z": -860.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C12",
+   "x": 2140.0,
+   "z": -620.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C13",
+   "x": 2140.0,
+   "z": -380.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C14",
+   "x": 2140.0,
+   "z": -140.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C15",
+   "x": 2140.0,
+   "z": 100.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C20",
+   "x": 2380.0,
+   "z": -1100.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C21",
+   "x": 2380.0,
+   "z": -860.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C22",
+   "x": 2380.0,
+   "z": -620.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C23",
+   "x": 2380.0,
+   "z": -380.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C24",
+   "x": 2380.0,
+   "z": -140.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C25",
+   "x": 2380.0,
+   "z": 100.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C30",
+   "x": 2620.0,
+   "z": -1100.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C31",
+   "x": 2620.0,
+   "z": -860.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C32",
+   "x": 2620.0,
+   "z": -620.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C33",
+   "x": 2620.0,
+   "z": -380.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C34",
+   "x": 2620.0,
+   "z": -140.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C35",
+   "x": 2620.0,
+   "z": 100.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C40",
+   "x": 2860.0,
+   "z": -1100.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C41",
+   "x": 2860.0,
+   "z": -860.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C42",
+   "x": 2860.0,
+   "z": -620.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C43",
+   "x": 2860.0,
+   "z": -380.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C44",
+   "x": 2860.0,
+   "z": -140.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C45",
+   "x": 2860.0,
+   "z": 100.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C50",
+   "x": 3100.0,
+   "z": -1100.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C51",
+   "x": 3100.0,
+   "z": -860.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C52",
+   "x": 3100.0,
+   "z": -620.0,
+   "signal": true,
+   "region": "city"
+  },
+  {
+   "id": "C53",
+   "x": 3100.0,
+   "z": -380.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C54",
+   "x": 3100.0,
+   "z": -140.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "C55",
+   "x": 3100.0,
+   "z": 100.0,
+   "signal": false,
+   "region": "city"
+  },
+  {
+   "id": "S00",
+   "x": 1060.0,
+   "z": -860.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S01",
+   "x": 1060.0,
+   "z": -620.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S02",
+   "x": 1060.0,
+   "z": -380.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S03",
+   "x": 1060.0,
+   "z": -140.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S04",
+   "x": 1060.0,
+   "z": 100.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S10",
+   "x": 1300.0,
+   "z": -860.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S11",
+   "x": 1300.0,
+   "z": -620.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S12",
+   "x": 1300.0,
+   "z": -380.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S13",
+   "x": 1300.0,
+   "z": -140.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S14",
+   "x": 1300.0,
+   "z": 100.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S20",
+   "x": 1540.0,
+   "z": -860.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S21",
+   "x": 1540.0,
+   "z": -620.0,
+   "signal": true,
+   "region": "suburb"
+  },
+  {
+   "id": "S22",
+   "x": 1540.0,
+   "z": -380.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S23",
+   "x": 1540.0,
+   "z": -140.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S24",
+   "x": 1540.0,
+   "z": 100.0,
+   "signal": false,
+   "region": "suburb"
+  },
+  {
+   "id": "S_g1",
+   "x": 1180.0,
+   "z": -740.0,
+   "region": "suburb"
+  },
+  {
+   "id": "S_g2",
+   "x": 1420.0,
+   "z": -500.0,
+   "region": "suburb"
+  },
+  {
+   "id": "H_W",
+   "x": -3200.0,
+   "z": -1650.0,
+   "region": "highway"
+  },
+  {
+   "id": "HX_M",
+   "x": -2400.0,
+   "z": -1660.0,
+   "region": "highway"
+  },
+  {
+   "id": "HX_V",
+   "x": -1000.0,
+   "z": -1620.0,
+   "region": "highway"
+  },
+  {
+   "id": "H_REST",
+   "x": 220.0,
+   "z": -1640.0,
+   "region": "highway"
+  },
+  {
+   "id": "HX_S",
+   "x": 760.0,
+   "z": -1650.0,
+   "region": "highway"
+  },
+  {
+   "id": "H_TOLL",
+   "x": 1500.0,
+   "z": -1650.0,
+   "region": "highway",
+   "toll": true
+  },
+  {
+   "id": "H_E",
+   "x": 2150.0,
+   "z": -1650.0,
+   "region": "highway"
+  },
+  {
+   "id": "REST_LOT",
+   "x": 220.0,
+   "z": -1540.0,
+   "region": "highway"
+  },
+  {
+   "id": "MV",
+   "x": -2620.0,
+   "z": -3020.0,
+   "region": "mountain"
+  },
+  {
+   "id": "MV_VIEW",
+   "x": -2080.0,
+   "z": -3420.0,
+   "region": "mountain"
+  },
+  {
+   "id": "MV_W",
+   "x": -3150.0,
+   "z": -2350.0,
+   "region": "mountain"
+  },
+  {
+   "id": "MV_N",
+   "x": -2700.0,
+   "z": -3150.0,
+   "region": "mountain"
+  },
+  {
+   "id": "V1",
+   "x": -1000.0,
+   "z": -820.0,
+   "region": "village",
+   "place": "Sukamaju"
+  },
+  {
+   "id": "V2",
+   "x": 120.0,
+   "z": -640.0,
+   "region": "village",
+   "place": "Wates"
+  },
+  {
+   "id": "V3",
+   "x": -900.0,
+   "z": 220.0,
+   "region": "village",
+   "place": "Karanganyar"
+  },
+  {
+   "id": "V4",
+   "x": 470.0,
+   "z": 160.0,
+   "region": "village",
+   "place": "Tegalsari"
+  },
+  {
+   "id": "V5",
+   "x": -2450.0,
+   "z": -120.0,
+   "region": "village",
+   "place": "Sidodadi"
+  },
+  {
+   "id": "W_RUR",
+   "x": -3150.0,
+   "z": -1150.0,
+   "region": "rice"
+  },
+  {
+   "id": "CO_W",
+   "x": -620.0,
+   "z": 1460.0,
+   "region": "rice"
+  },
+  {
+   "id": "CO_E",
+   "x": 520.0,
+   "z": 1500.0,
+   "region": "rice"
+  },
+  {
+   "id": "V1La",
+   "x": -1170.0,
+   "z": -930.0,
+   "region": "village"
+  },
+  {
+   "id": "V1Lb",
+   "x": -1190.0,
+   "z": -730.0,
+   "region": "village"
+  },
+  {
+   "id": "V2La",
+   "x": 180.0,
+   "z": -810.0,
+   "region": "village"
+  },
+  {
+   "id": "V2Lb",
+   "x": 310.0,
+   "z": -700.0,
+   "region": "village"
+  },
+  {
+   "id": "V3La",
+   "x": -1050.0,
+   "z": 370.0,
+   "region": "village"
+  },
+  {
+   "id": "V3Lb",
+   "x": -840.0,
+   "z": 390.0,
+   "region": "village"
+  },
+  {
+   "id": "V4La",
+   "x": 620.0,
+   "z": 280.0,
+   "region": "village"
+  },
+  {
+   "id": "V4Lb",
+   "x": 640.0,
+   "z": 70.0,
+   "region": "village"
+  },
+  {
+   "id": "V5La",
+   "x": -2510.0,
+   "z": 50.0,
+   "region": "village"
+  },
+  {
+   "id": "V5Lb",
+   "x": -2310.0,
+   "z": -10.0,
+   "region": "village"
+  }
+ ],
+ "edges": [
+  {
+   "a": "C00",
+   "b": "C10",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C00",
+   "b": "C01",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C01",
+   "b": "C11",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C01",
+   "b": "C02",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C02",
+   "b": "C12",
+   "cls": "urban_arterial",
+   "pts": []
+  },
+  {
+   "a": "C02",
+   "b": "C03",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C03",
+   "b": "C13",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C03",
+   "b": "C04",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C04",
+   "b": "C14",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C04",
+   "b": "C05",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C05",
+   "b": "C15",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C10",
+   "b": "C20",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C10",
+   "b": "C11",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C11",
+   "b": "C21",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C11",
+   "b": "C12",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C12",
+   "b": "C22",
+   "cls": "urban_arterial",
+   "pts": []
+  },
+  {
+   "a": "C12",
+   "b": "C13",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C13",
+   "b": "C23",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C13",
+   "b": "C14",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C14",
+   "b": "C24",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C14",
+   "b": "C15",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C15",
+   "b": "C25",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C20",
+   "b": "C30",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C20",
+   "b": "C21",
+   "cls": "urban_arterial",
+   "pts": []
+  },
+  {
+   "a": "C21",
+   "b": "C31",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C21",
+   "b": "C22",
+   "cls": "urban_arterial",
+   "pts": []
+  },
+  {
+   "a": "C22",
+   "b": "C32",
+   "cls": "urban_arterial",
+   "pts": []
+  },
+  {
+   "a": "C22",
+   "b": "C23",
+   "cls": "urban_arterial",
+   "pts": []
+  },
+  {
+   "a": "C23",
+   "b": "C33",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C23",
+   "b": "C24",
+   "cls": "urban_arterial",
+   "pts": []
+  },
+  {
+   "a": "C24",
+   "b": "C34",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C24",
+   "b": "C25",
+   "cls": "urban_arterial",
+   "pts": []
+  },
+  {
+   "a": "C25",
+   "b": "C35",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C30",
+   "b": "C40",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C30",
+   "b": "C31",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C31",
+   "b": "C41",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C31",
+   "b": "C32",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C32",
+   "b": "C42",
+   "cls": "urban_arterial",
+   "pts": []
+  },
+  {
+   "a": "C32",
+   "b": "C33",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C33",
+   "b": "C43",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C33",
+   "b": "C34",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C34",
+   "b": "C44",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C34",
+   "b": "C35",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C35",
+   "b": "C45",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C40",
+   "b": "C50",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C40",
+   "b": "C41",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C41",
+   "b": "C51",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C41",
+   "b": "C42",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C42",
+   "b": "C52",
+   "cls": "urban_arterial",
+   "pts": []
+  },
+  {
+   "a": "C42",
+   "b": "C43",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C43",
+   "b": "C53",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C43",
+   "b": "C44",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C44",
+   "b": "C54",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C44",
+   "b": "C45",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C45",
+   "b": "C55",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C50",
+   "b": "C51",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C51",
+   "b": "C52",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C52",
+   "b": "C53",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C53",
+   "b": "C54",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "C54",
+   "b": "C55",
+   "cls": "urban",
+   "pts": []
+  },
+  {
+   "a": "S00",
+   "b": "S10",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S00",
+   "b": "S01",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S01",
+   "b": "S11",
+   "cls": "suburban_main",
+   "pts": []
+  },
+  {
+   "a": "S01",
+   "b": "S02",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S02",
+   "b": "S12",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S02",
+   "b": "S03",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S03",
+   "b": "S13",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S03",
+   "b": "S04",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S04",
+   "b": "S14",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S10",
+   "b": "S20",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S10",
+   "b": "S11",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S11",
+   "b": "S21",
+   "cls": "suburban_main",
+   "pts": []
+  },
+  {
+   "a": "S11",
+   "b": "S12",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S12",
+   "b": "S22",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S12",
+   "b": "S13",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S13",
+   "b": "S23",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S13",
+   "b": "S14",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S14",
+   "b": "S24",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S20",
+   "b": "S21",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S21",
+   "b": "S22",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S22",
+   "b": "S23",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S23",
+   "b": "S24",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S20",
+   "b": "C00",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S21",
+   "b": "C01",
+   "cls": "suburban_main",
+   "pts": []
+  },
+  {
+   "a": "S22",
+   "b": "C02",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S23",
+   "b": "C03",
+   "cls": "suburban",
+   "pts": []
+  },
+  {
+   "a": "S24",
+   "b": "C04",
+   "cls": "suburban_main",
+   "pts": []
+  },
+  {
+   "a": "S00",
+   "b": "S_g1",
+   "cls": "suburban",
+   "pts": [
+    [
+     1100.0,
+     -800.0
+    ]
+   ]
+  },
+  {
+   "a": "S_g1",
+   "b": "S11",
+   "cls": "suburban",
+   "pts": [
+    [
+     1240.0,
+     -700.0
+    ]
+   ]
+  },
+  {
+   "a": "S11",
+   "b": "S_g2",
+   "cls": "suburban",
+   "pts": [
+    [
+     1360.0,
+     -560.0
+    ]
+   ]
+  },
+  {
+   "a": "S_g2",
+   "b": "S22",
+   "cls": "suburban",
+   "pts": [
+    [
+     1480.0,
+     -440.0
+    ]
+   ]
+  },
+  {
+   "a": "H_W",
+   "b": "HX_M",
+   "cls": "highway",
+   "pts": [
+    [
+     -2800.0,
+     -1630.0
+    ]
+   ]
+  },
+  {
+   "a": "HX_M",
+   "b": "HX_V",
+   "cls": "highway",
+   "pts": [
+    [
+     -1900.0,
+     -1710.0
+    ],
+    [
+     -1450.0,
+     -1670.0
+    ]
+   ]
+  },
+  {
+   "a": "HX_V",
+   "b": "H_REST",
+   "cls": "highway",
+   "pts": [
+    [
+     -600.0,
+     -1590.0
+    ],
+    [
+     -200.0,
+     -1610.0
+    ]
+   ]
+  },
+  {
+   "a": "H_REST",
+   "b": "HX_S",
+   "cls": "highway",
+   "pts": [
+    [
+     500.0,
+     -1660.0
+    ]
+   ]
+  },
+  {
+   "a": "HX_S",
+   "b": "H_TOLL",
+   "cls": "highway",
+   "pts": [
+    [
+     1100.0,
+     -1650.0
+    ]
+   ]
+  },
+  {
+   "a": "H_TOLL",
+   "b": "H_E",
+   "cls": "highway",
+   "pts": [
+    [
+     1850.0,
+     -1650.0
+    ]
+   ]
+  },
+  {
+   "a": "H_E",
+   "b": "C20",
+   "cls": "urban_arterial",
+   "pts": [
+    [
+     2300.0,
+     -1560.0
+    ],
+    [
+     2380.0,
+     -1380.0
+    ],
+    [
+     2380.0,
+     -1220.0
+    ]
+   ]
+  },
+  {
+   "a": "H_REST",
+   "b": "REST_LOT",
+   "cls": "ramp",
+   "pts": []
+  },
+  {
+   "a": "HX_S",
+   "b": "S00",
+   "cls": "ramp",
+   "pts": [
+    [
+     800.0,
+     -1450.0
+    ],
+    [
+     900.0,
+     -1200.0
+    ],
+    [
+     1000.0,
+     -980.0
+    ]
+   ]
+  },
+  {
+   "a": "HX_M",
+   "b": "MV",
+   "cls": "mountain",
+   "pts": [
+    [
+     -2380.0,
+     -1860.0
+    ],
+    [
+     -2280.0,
+     -1990.0
+    ],
+    [
+     -2120.0,
+     -2060.0
+    ],
+    [
+     -2090.0,
+     -2110.0
+    ],
+    [
+     -2150.0,
+     -2150.0
+    ],
+    [
+     -2420.0,
+     -2210.0
+    ],
+    [
+     -2470.0,
+     -2250.0
+    ],
+    [
+     -2440.0,
+     -2300.0
+    ],
+    [
+     -2180.0,
+     -2380.0
+    ],
+    [
+     -2130.0,
+     -2430.0
+    ],
+    [
+     -2170.0,
+     -2480.0
+    ],
+    [
+     -2400.0,
+     -2560.0
+    ],
+    [
+     -2460.0,
+     -2620.0
+    ],
+    [
+     -2430.0,
+     -2680.0
+    ],
+    [
+     -2300.0,
+     -2760.0
+    ],
+    [
+     -2420.0,
+     -2880.0
+    ],
+    [
+     -2560.0,
+     -2960.0
+    ]
+   ]
+  },
+  {
+   "a": "MV",
+   "b": "MV_VIEW",
+   "cls": "mountain",
+   "pts": [
+    [
+     -2500.0,
+     -3120.0
+    ],
+    [
+     -2330.0,
+     -3150.0
+    ],
+    [
+     -2290.0,
+     -3200.0
+    ],
+    [
+     -2340.0,
+     -3260.0
+    ],
+    [
+     -2480.0,
+     -3330.0
+    ],
+    [
+     -2420.0,
+     -3400.0
+    ],
+    [
+     -2250.0,
+     -3430.0
+    ]
+   ]
+  },
+  {
+   "a": "MV",
+   "b": "MV_W",
+   "cls": "mountain",
+   "pts": [
+    [
+     -2800.0,
+     -2950.0
+    ],
+    [
+     -2980.0,
+     -2850.0
+    ],
+    [
+     -3150.0,
+     -2700.0
+    ],
+    [
+     -3220.0,
+     -2520.0
+    ]
+   ]
+  },
+  {
+   "a": "MV_W",
+   "b": "H_W",
+   "cls": "mountain",
+   "pts": [
+    [
+     -3080.0,
+     -2150.0
+    ],
+    [
+     -3220.0,
+     -1950.0
+    ],
+    [
+     -3240.0,
+     -1800.0
+    ]
+   ]
+  },
+  {
+   "a": "MV",
+   "b": "MV_N",
+   "cls": "village",
+   "pts": [
+    [
+     -2650.0,
+     -3090.0
+    ]
+   ]
+  },
+  {
+   "a": "MV_N",
+   "b": "MV_W",
+   "cls": "village",
+   "pts": [
+    [
+     -2850.0,
+     -3120.0
+    ],
+    [
+     -3000.0,
+     -2900.0
+    ],
+    [
+     -3120.0,
+     -2560.0
+    ]
+   ]
+  },
+  {
+   "a": "HX_V",
+   "b": "V1",
+   "cls": "rural",
+   "pts": [
+    [
+     -1040.0,
+     -1380.0
+    ],
+    [
+     -960.0,
+     -1120.0
+    ],
+    [
+     -1010.0,
+     -960.0
+    ]
+   ]
+  },
+  {
+   "a": "V1",
+   "b": "V2",
+   "cls": "rural",
+   "pts": [
+    [
+     -700.0,
+     -700.0
+    ],
+    [
+     -350.0,
+     -760.0
+    ],
+    [
+     -100.0,
+     -690.0
+    ]
+   ]
+  },
+  {
+   "a": "V2",
+   "b": "S01",
+   "cls": "rural",
+   "pts": [
+    [
+     450.0,
+     -600.0
+    ],
+    [
+     800.0,
+     -640.0
+    ]
+   ]
+  },
+  {
+   "a": "V1",
+   "b": "V3",
+   "cls": "rural",
+   "pts": [
+    [
+     -1060.0,
+     -500.0
+    ],
+    [
+     -940.0,
+     -200.0
+    ],
+    [
+     -920.0,
+     50.0
+    ]
+   ]
+  },
+  {
+   "a": "V3",
+   "b": "V4",
+   "cls": "rural",
+   "pts": [
+    [
+     -500.0,
+     330.0
+    ],
+    [
+     -100.0,
+     240.0
+    ],
+    [
+     200.0,
+     260.0
+    ]
+   ]
+  },
+  {
+   "a": "V4",
+   "b": "S04",
+   "cls": "rural",
+   "pts": [
+    [
+     750.0,
+     120.0
+    ],
+    [
+     950.0,
+     100.0
+    ]
+   ]
+  },
+  {
+   "a": "V2",
+   "b": "V4",
+   "cls": "rural",
+   "pts": [
+    [
+     180.0,
+     -350.0
+    ],
+    [
+     330.0,
+     -120.0
+    ],
+    [
+     420.0,
+     20.0
+    ]
+   ]
+  },
+  {
+   "a": "V3",
+   "b": "V5",
+   "cls": "rural",
+   "pts": [
+    [
+     -1350.0,
+     260.0
+    ],
+    [
+     -1800.0,
+     120.0
+    ],
+    [
+     -2200.0,
+     -20.0
+    ]
+   ]
+  },
+  {
+   "a": "V5",
+   "b": "W_RUR",
+   "cls": "rural",
+   "pts": [
+    [
+     -2700.0,
+     -300.0
+    ],
+    [
+     -3000.0,
+     -650.0
+    ],
+    [
+     -3150.0,
+     -900.0
+    ]
+   ]
+  },
+  {
+   "a": "W_RUR",
+   "b": "H_W",
+   "cls": "rural",
+   "pts": [
+    [
+     -3190.0,
+     -1400.0
+    ]
+   ]
+  },
+  {
+   "a": "V3",
+   "b": "CO_W",
+   "cls": "rural",
+   "pts": [
+    [
+     -860.0,
+     600.0
+    ],
+    [
+     -760.0,
+     1000.0
+    ],
+    [
+     -700.0,
+     1300.0
+    ]
+   ]
+  },
+  {
+   "a": "CO_W",
+   "b": "CO_E",
+   "cls": "rural",
+   "pts": [
+    [
+     -300.0,
+     1580.0
+    ],
+    [
+     0.0,
+     1600.0
+    ],
+    [
+     300.0,
+     1580.0
+    ]
+   ]
+  },
+  {
+   "a": "CO_E",
+   "b": "V4",
+   "cls": "rural",
+   "pts": [
+    [
+     600.0,
+     1200.0
+    ],
+    [
+     560.0,
+     800.0
+    ],
+    [
+     500.0,
+     450.0
+    ]
+   ]
+  },
+  {
+   "a": "V1",
+   "b": "V1La",
+   "cls": "village",
+   "pts": [
+    [
+     -1070.0,
+     -875.0
+    ]
+   ]
+  },
+  {
+   "a": "V1La",
+   "b": "V1Lb",
+   "cls": "village",
+   "pts": [
+    [
+     -1180.0,
+     -850.0
+    ]
+   ]
+  },
+  {
+   "a": "V1Lb",
+   "b": "V1",
+   "cls": "village",
+   "pts": [
+    [
+     -1095.0,
+     -765.0
+    ]
+   ]
+  },
+  {
+   "a": "V2",
+   "b": "V2La",
+   "cls": "village",
+   "pts": [
+    [
+     165.0,
+     -725.0
+    ]
+   ]
+  },
+  {
+   "a": "V2La",
+   "b": "V2Lb",
+   "cls": "village",
+   "pts": [
+    [
+     245.0,
+     -775.0
+    ]
+   ]
+  },
+  {
+   "a": "V2Lb",
+   "b": "V2",
+   "cls": "village",
+   "pts": [
+    [
+     215.0,
+     -660.0
+    ]
+   ]
+  },
+  {
+   "a": "V3",
+   "b": "V3La",
+   "cls": "village",
+   "pts": [
+    [
+     -960.0,
+     295.0
+    ]
+   ]
+  },
+  {
+   "a": "V3La",
+   "b": "V3Lb",
+   "cls": "village",
+   "pts": [
+    [
+     -945.0,
+     360.0
+    ]
+   ]
+  },
+  {
+   "a": "V3Lb",
+   "b": "V3",
+   "cls": "village",
+   "pts": [
+    [
+     -870.0,
+     315.0
+    ]
+   ]
+  },
+  {
+   "a": "V4",
+   "b": "V4La",
+   "cls": "village",
+   "pts": [
+    [
+     560.0,
+     220.0
+    ]
+   ]
+  },
+  {
+   "a": "V4La",
+   "b": "V4Lb",
+   "cls": "village",
+   "pts": [
+    [
+     630.0,
+     155.0
+    ]
+   ]
+  },
+  {
+   "a": "V4Lb",
+   "b": "V4",
+   "cls": "village",
+   "pts": [
+    [
+     555.0,
+     125.0
+    ]
+   ]
+  },
+  {
+   "a": "V5",
+   "b": "V5La",
+   "cls": "village",
+   "pts": [
+    [
+     -2465.0,
+     -35.0
+    ]
+   ]
+  },
+  {
+   "a": "V5La",
+   "b": "V5Lb",
+   "cls": "village",
+   "pts": [
+    [
+     -2410.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "a": "V5Lb",
+   "b": "V5",
+   "cls": "village",
+   "pts": [
+    [
+     -2380.0,
+     -55.0
+    ]
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "arunika",
+   "name": "Kota Arunika",
+   "x": 2500,
+   "z": -500,
+   "radius": 800,
+   "region": "city"
+  },
+  {
+   "id": "griya",
+   "name": "Griya Permai",
+   "x": 1300,
+   "z": -380,
+   "radius": 450,
+   "region": "suburb"
+  },
+  {
+   "id": "sukamaju",
+   "name": "Sukamaju",
+   "x": -1000,
+   "z": -820,
+   "radius": 260,
+   "region": "village"
+  },
+  {
+   "id": "wates",
+   "name": "Wates",
+   "x": 120,
+   "z": -640,
+   "radius": 240,
+   "region": "village"
+  },
+  {
+   "id": "karanganyar",
+   "name": "Karanganyar",
+   "x": -900,
+   "z": 220,
+   "radius": 260,
+   "region": "village"
+  },
+  {
+   "id": "tegalsari",
+   "name": "Tegalsari",
+   "x": 470,
+   "z": 160,
+   "radius": 240,
+   "region": "village"
+  },
+  {
+   "id": "sidodadi",
+   "name": "Sidodadi",
+   "x": -2450,
+   "z": -120,
+   "radius": 240,
+   "region": "village"
+  },
+  {
+   "id": "kabut",
+   "name": "Desa Kabut",
+   "x": -2640,
+   "z": -3040,
+   "radius": 260,
+   "region": "mountain"
+  }
+ ],
+ "pois": [
+  {
+   "type": "toll_plaza",
+   "node": "H_TOLL",
+   "name": "Gerbang Tol Arunika"
+  },
+  {
+   "type": "rest_area",
+   "x": 220,
+   "z": -1500,
+   "yaw": 0.0,
+   "name": "Rest Area KM 42"
+  },
+  {
+   "type": "gas_station",
+   "x": 1585,
+   "z": -560,
+   "yaw": 1.5707963267948966,
+   "name": "Energi Nusa"
+  },
+  {
+   "type": "gas_station",
+   "x": -1075,
+   "z": -890,
+   "yaw": 0.0,
+   "name": "Energi Nusa"
+  },
+  {
+   "type": "gas_station",
+   "x": 2700,
+   "z": -560,
+   "yaw": 0.0,
+   "name": "Energi Nusa"
+  },
+  {
+   "type": "mosque",
+   "x": -1080,
+   "z": -735,
+   "yaw": 0.0,
+   "size": 1.0
+  },
+  {
+   "type": "mosque",
+   "x": -860,
+   "z": 305,
+   "yaw": 0.0,
+   "size": 0.9
+  },
+  {
+   "type": "mosque",
+   "x": 2500,
+   "z": -260,
+   "yaw": 0.0,
+   "size": 1.6
+  },
+  {
+   "type": "mall",
+   "x": 2500,
+   "z": -760,
+   "yaw": 0.0,
+   "name": "Arunika Plaza"
+  },
+  {
+   "type": "school",
+   "x": 1180,
+   "z": -280,
+   "yaw": 0.0,
+   "name": "SD Negeri 3"
+  },
+  {
+   "type": "market",
+   "x": 40,
+   "z": -560,
+   "yaw": 0.0,
+   "name": "Pasar Wates"
+  },
+  {
+   "type": "viewpoint",
+   "x": -2060,
+   "z": -3460,
+   "yaw": 0.0,
+   "name": "Puncak Seruni"
+  },
+  {
+   "type": "warung_kopi",
+   "x": -2560,
+   "z": -2990,
+   "yaw": 0.0
+  },
+  {
+   "type": "beach_huts",
+   "x": 0,
+   "z": 1650,
+   "yaw": 0.0
+  },
+  {
+   "type": "workshop",
+   "x": 1640,
+   "z": -180,
+   "yaw": 3.141592653589793,
+   "name": "Bengkel Jaya Motor"
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "puncak_seruni",
+   "name": "Puncak Seruni",
+   "x": -2080,
+   "z": -3420,
+   "radius": 60,
+   "reward": 8000000
+  },
+  {
+   "id": "desa_kabut",
+   "name": "Desa Kabut",
+   "x": -2620,
+   "z": -3020,
+   "radius": 70,
+   "reward": 4000000
+  },
+  {
+   "id": "pantai_lestari",
+   "name": "Pantai Lestari",
+   "x": 0,
+   "z": 1600,
+   "radius": 80,
+   "reward": 5000000
+  },
+  {
+   "id": "tugu_arunika",
+   "name": "Tugu Arunika",
+   "x": 2380,
+   "z": -620,
+   "radius": 50,
+   "reward": 3000000
+  },
+  {
+   "id": "sawah_karanganyar",
+   "name": "Sawah Karanganyar",
+   "x": -500,
+   "z": 330,
+   "radius": 70,
+   "reward": 3000000
+  },
+  {
+   "id": "rest_area_42",
+   "name": "Rest Area KM 42",
+   "x": 220,
+   "z": -1530,
+   "radius": 60,
+   "reward": 2000000
+  },
+  {
+   "id": "gerbang_tol",
+   "name": "Gerbang Tol Arunika",
+   "x": 1500,
+   "z": -1650,
+   "radius": 50,
+   "reward": 2000000
+  },
+  {
+   "id": "sidodadi",
+   "name": "Desa Sidodadi",
+   "x": -2450,
+   "z": -120,
+   "radius": 70,
+   "reward": 3000000
+  }
+ ],
+ "challenges": [
+  {
+   "id": "tt_mountain",
+   "type": "time_trial",
+   "name": "Tanjakan Seruni",
+   "region": "mountain",
+   "route": [
+    [
+     -2400,
+     -1700
+    ],
+    [
+     -2120,
+     -2085
+    ],
+    [
+     -2450,
+     -2260
+    ],
+    [
+     -2150,
+     -2455
+    ],
+    [
+     -2440,
+     -2650
+    ],
+    [
+     -2560,
+     -2960
+    ]
+   ],
+   "target": 95.0,
+   "reward": 12000000,
+   "level": 1
+  },
+  {
+   "id": "tt_rice",
+   "type": "time_trial",
+   "name": "Lintas Sawah",
+   "region": "rice",
+   "route": [
+    [
+     -1000,
+     -760
+    ],
+    [
+     -1000,
+     -350
+    ],
+    [
+     -920,
+     180
+    ],
+    [
+     -300,
+     290
+    ],
+    [
+     200,
+     255
+    ],
+    [
+     470,
+     160
+    ]
+   ],
+   "target": 75.0,
+   "reward": 7000000,
+   "level": 0
+  },
+  {
+   "id": "tt_city",
+   "type": "time_trial",
+   "name": "Keliling Arunika",
+   "region": "city",
+   "route": [
+    [
+     1950,
+     -620
+    ],
+    [
+     2380,
+     -620
+    ],
+    [
+     2380,
+     -140
+    ],
+    [
+     2860,
+     -140
+    ],
+    [
+     2860,
+     -620
+    ],
+    [
+     2380,
+     -620
+    ]
+   ],
+   "target": 80.0,
+   "reward": 9000000,
+   "level": 1
+  },
+  {
+   "id": "tt_coast",
+   "type": "time_trial",
+   "name": "Pesisir Lestari",
+   "region": "rice",
+   "route": [
+    [
+     -900,
+     260
+    ],
+    [
+     -780,
+     1000
+    ],
+    [
+     -300,
+     1580
+    ],
+    [
+     300,
+     1580
+    ],
+    [
+     590,
+     1100
+    ],
+    [
+     470,
+     200
+    ]
+   ],
+   "target": 105.0,
+   "reward": 10000000,
+   "level": 2
+  },
+  {
+   "id": "sp_toll",
+   "type": "speed_trap",
+   "name": "Lurus Tol",
+   "region": "highway",
+   "x": -1700,
+   "z": -1695,
+   "target": 150.0,
+   "reward": 5000000,
+   "level": 0
+  },
+  {
+   "id": "sp_rural",
+   "type": "speed_trap",
+   "name": "Jalan Desa",
+   "region": "rice",
+   "x": -350,
+   "z": -760,
+   "target": 95.0,
+   "reward": 3000000,
+   "level": 0
+  },
+  {
+   "id": "sp_suburb",
+   "type": "speed_trap",
+   "name": "Lingkar Griya",
+   "region": "suburb",
+   "x": 1300,
+   "z": -620,
+   "target": 85.0,
+   "reward": 3500000,
+   "level": 1
+  },
+  {
+   "id": "sp_coast",
+   "type": "speed_trap",
+   "name": "Pantai Kencang",
+   "region": "rice",
+   "x": 0,
+   "z": 1600,
+   "target": 120.0,
+   "reward": 4500000,
+   "level": 2
+  }
+ ]
+}

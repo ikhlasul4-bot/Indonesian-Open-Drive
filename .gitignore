@@ -1,0 +1,10 @@
+# Godot cache / imports
+.godot/
+*.translation
+# Export output (rebuild with the commands in docs/BUILD_WEB.md and BUILD_ANDROID.md)
+build/*
+!build/.gdignore
+# Android signing material never goes into the repo
+*.keystore
+*.jks
+export_credentials.cfg

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "satria_tangguh"
+display_name = "Satria Tangguh D-Cab"
+brand = "Satria"
+category = "pickup"
+price = 158000000
+required_level = 3
+description = "Double-cab diesel pickup. Built for plantation roads, comfortable on the highway."
+default_color = Color(0.9490, 0.9490, 0.9412, 1)
+length = 5.3
+width = 1.85
+height = 1.81
+wheelbase = 3.08
+track = 1.54
+wheel_radius = 0.38
+tire_width = 0.255
+ground_clearance = 0.27
+hood_length = 1.18
+windshield_length = 0.78
+roof_end = 1.85
+rear_glass_length = 0.06
+belt_height = 1.24
+nose_height = 1.12
+tail_height = 1.1
+trunk_length = 1.55
+rear_style = "pickup"
+roundness = 0.35
+grille_style = 3
+mass = 1900.0
+engine_torque = 400.0
+max_rpm = 4200.0
+gear_ratios = PackedFloat32Array(3.6, 2.1, 1.4, 1.0, 0.78, 0.64)
+final_drive = 3.6
+drive = "rwd"
+top_speed_kmh = 172.0
+grip = 0.95
+steer_angle = 33.0
+suspension_stiffness = 46.0
+suspension_damping = 4.2
+suspension_travel = 0.26
+brake_force = 1.0
+drift_tendency = 0.8
+engine_sound = "diesel"

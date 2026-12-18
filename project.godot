@@ -1,0 +1,77 @@
+; Engine configuration file.
+; Indonesian Open Road — Godot 4.5 (Compatibility renderer for WebGL2 / Android browsers)
+
+config_version=5
+
+[application]
+
+config/name="Indonesian Open Road"
+config/description="Relaxing open-world driving through a fictional Indonesia."
+run/main_scene="res://scenes/main_menu/main_menu.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+boot_splash/bg_color=Color(0.06, 0.07, 0.09, 1)
+boot_splash/show_image=false
+config/icon="res://icon.svg"
+
+[audio]
+
+driver/enable_input=false
+general/default_playback_type.web=0
+
+[autoload]
+
+EventBus="*res://scripts/core/event_bus.gd"
+Settings="*res://scripts/core/settings.gd"
+SaveSystem="*res://scripts/core/save_system.gd"
+GameState="*res://scripts/core/game_state.gd"
+AudioManager="*res://scripts/audio/audio_manager.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+window/vsync/vsync_mode=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[physics]
+
+common/physics_ticks_per_second=60
+common/max_physics_steps_per_frame=4
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=1
+environment/defaults/default_clear_color=Color(0.55, 0.68, 0.82, 1)
+occlusion_culling/use_occlusion_culling=true
+limits/opengl/max_renderable_lights=32
+
+[shader_globals]
+
+wetness={
+"type": "float",
+"value": 0.0
+}
+night_factor={
+"type": "float",
+"value": 0.0
+}
+wind_strength={
+"type": "float",
+"value": 0.3
+}
+reflection_quality={
+"type": "float",
+"value": 1.0
+}

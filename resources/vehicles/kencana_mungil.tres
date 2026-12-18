@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "kencana_mungil"
+display_name = "Kencana Mungil"
+brand = "Kencana"
+category = "hatch"
+price = 0
+required_level = 0
+description = "Frugal city hatchback. Light, nimble and cheap to run — the car every family starts with."
+default_color = Color(0.7843, 0.0627, 0.1804, 1)
+length = 3.66
+width = 1.62
+height = 1.52
+wheelbase = 2.45
+track = 1.4
+wheel_radius = 0.28
+tire_width = 0.165
+ground_clearance = 0.16
+hood_length = 0.7
+windshield_length = 0.78
+roof_end = 0.3
+rear_glass_length = 0.3
+belt_height = 0.92
+nose_height = 0.74
+tail_height = 0.98
+rear_style = "hatch"
+roundness = 0.6
+grille_style = 0
+mass = 830.0
+engine_torque = 88.0
+max_rpm = 6200.0
+gear_ratios = PackedFloat32Array(3.18, 1.89, 1.28, 0.97, 0.78)
+final_drive = 4.26
+drive = "fwd"
+top_speed_kmh = 152.0
+grip = 0.98
+steer_angle = 36.0
+suspension_stiffness = 30.0
+suspension_damping = 2.6
+suspension_travel = 0.18
+brake_force = 0.95
+drift_tendency = 0.55
+engine_sound = "small"

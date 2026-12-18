@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "kencana_riang"
+display_name = "Kencana Riang RS"
+brand = "Kencana"
+category = "hatch"
+price = 98000000
+required_level = 2
+description = "Tall, clever premium hatch with a rev-happy engine. A favourite with students and enthusiasts."
+default_color = Color(0.2471, 0.7098, 0.7882, 1)
+length = 4.03
+width = 1.69
+height = 1.52
+wheelbase = 2.53
+track = 1.48
+wheel_radius = 0.31
+tire_width = 0.195
+ground_clearance = 0.14
+hood_length = 0.68
+windshield_length = 0.98
+roof_end = 0.28
+rear_glass_length = 0.32
+belt_height = 0.94
+nose_height = 0.68
+tail_height = 0.98
+rear_style = "hatch"
+roundness = 0.62
+grille_style = 1
+mass = 1060.0
+engine_torque = 145.0
+max_rpm = 7000.0
+gear_ratios = PackedFloat32Array(3.3, 1.9, 1.35, 1.03, 0.83)
+final_drive = 4.4
+drive = "fwd"
+top_speed_kmh = 188.0
+grip = 1.1
+steer_angle = 34.0
+suspension_stiffness = 40.0
+suspension_damping = 3.3
+suspension_travel = 0.16
+brake_force = 1.1
+drift_tendency = 0.55
+engine_sound = "sport"
