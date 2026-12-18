@@ -25,11 +25,11 @@ void fragment() {
 	float k = floor(kind + 0.5);
 	if (k < 0.5 || k > 3.5) {
 		vec2 p = world_pos.xz + world_pos.y * 0.7;
-		float n = fbm3(p * 0.8);
+		float n = tfbm(p * 0.8);
 		col *= 0.86 + 0.24 * n;
 		// tropical rain staining: darker, greener toward the ground
 		float h = obj_pos.y;
-		float stain = (1.0 - smoothstep(0.0, 1.6, h)) * 0.35 + vnoise(vec2(p.x * 0.4, h * 0.3)) * 0.12;
+		float stain = (1.0 - smoothstep(0.0, 1.6, h)) * 0.35 + tn(vec2(p.x * 0.4, h * 0.3)) * 0.12;
 		col = mix(col, col * vec3(0.62, 0.66, 0.55), clamp(stain, 0.0, 0.6));
 		col *= mix(1.0, 0.72, wetness);
 		ALBEDO = col;

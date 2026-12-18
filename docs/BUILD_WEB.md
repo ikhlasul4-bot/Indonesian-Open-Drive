@@ -28,14 +28,20 @@ Notes:
 
 ## Performance on phones
 
-* Browsers on Android and iOS render the canvas at **CSS pixel size**
-  (`display/window/dpi/allow_hidpi.web_android/web_ios = false`).
-  Phone screens are 2–3× denser than their CSS size. Rendering at full density
-  meant drawing 4–9× more pixels. In a phone emulation with a 3× density screen
-  this change took the game from 3 to 8–10 FPS. The UI is a little softer as a
-  result.
-* On phones the 3D view is limited by **pixel rows**, not by a fixed scale:
-  Low 440, Medium 540, High 660, UHD 800 rows. Adaptive resolution can lower it
-  to about 300 rows when FPS stays under 30.
-* Physics catch-up is capped at 3 steps per frame on the web and on phones. A
-  slow frame therefore cannot snowball into slower and slower frames.
+* **Canvas density is capped at 2× on phones.** A small script in the export's
+  `html/head_include` makes Android and iOS browsers report at most 2× as
+  `devicePixelRatio` (desktop browsers: at most 3×). Phones with 3× screens
+  would otherwise make the canvas 2.25× bigger again. Text and UI stay sharp.
+* **The 3D view is sized by pixel rows**, not by a fixed scale. On phones:
+  Low 600, Medium 720, High 900, UHD 1080 rows. Adaptive resolution lowers
+  this while FPS stays under target, but never below 432 rows on phones or
+  540 on desktop. You can turn it off in Settings.
+* **World shaders read a baked noise texture**
+  (`assets/textures/noise.png`, made by `tools/generate_noise_texture.py`).
+  They no longer hash procedural noise per pixel, which saves 4–28 hash
+  evaluations per pixel per surface. Mipmaps also stop distant surfaces
+  shimmering.
+* **Overdraw is lower on the Low preset.** Rice canopy shells drop from 6 to
+  3–5 depending on the preset, and the rain curtain from 3 layers to 2.
+* **Physics catch-up is capped** at 3 steps per frame on the web and on
+  phones. The minimap and gauge redraw at 20/30 Hz.

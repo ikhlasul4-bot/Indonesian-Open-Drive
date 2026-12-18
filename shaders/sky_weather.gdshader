@@ -38,7 +38,7 @@ void sky() {
 	}
 	if (h > 0.0) {
 		vec2 cp = d.xz / (h + 0.12) * 1.6 + vec2(TIME * 0.004, TIME * 0.0025);
-		float c = fbm3(cp) * 0.65 + fbm3(cp * 2.7 + 5.0) * 0.35;
+		float c = tfbm(cp) * 0.65 + tfbm(cp * 2.7 + 5.0) * 0.35;
 		float cov = smoothstep(1.0 - cloud_cover - 0.08, 1.0 - cloud_cover + 0.28, c);
 		cov *= smoothstep(0.0, 0.12, h);
 		vec3 cc = mix(cloud_color, cloud_color * 0.45, cloud_darkness * (0.6 + 0.4 * c));

@@ -50,6 +50,8 @@ func _ready() -> void:
 		if targs.has("preset"):
 			Settings.graphics_preset = str(targs["preset"])
 			Settings.apply()
+		if targs.has("noadapt"):
+			Settings.adaptive_resolution = false
 		var at := AutoTest.new()
 		at.game = self
 		at.args = targs

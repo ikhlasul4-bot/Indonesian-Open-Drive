@@ -19,7 +19,7 @@ void vertex() {
 }
 
 void fragment() {
-	float n = vnoise(world_pos.xz * 0.5 + world_pos.y);
+	float n = tn(world_pos.xz * 0.5 + world_pos.y);
 	vec3 col = COLOR.rgb * (0.85 + 0.3 * n);
 	ALBEDO = col * mix(1.0, 0.8, wetness);
 	ROUGHNESS = mix(0.8, 0.45, wetness);

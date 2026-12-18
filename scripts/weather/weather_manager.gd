@@ -43,9 +43,11 @@ func _ready() -> void:
 	_wind_loop = AudioManager.make_loop(self, "res://assets/audio/ambience/wind.ogg", "Ambience", -80.0)
 
 func _build_rain() -> void:
-	# Three nested open cylinders around the camera, streaks drawn in a shader.
+	# Nested open cylinders around the camera, streaks drawn in a shader. Each
+	# one is a full-screen transparent layer, so Low uses two instead of three.
 	var st := MeshKit.new()
-	for r in [3.5, 7.0, 13.0]:
+	var radii := [4.5, 11.0] if Settings.graphics_preset == "low" else [3.5, 7.0, 13.0]
+	for r in radii:
 		st.add_cylinder(Transform3D(Basis(), Vector3(0, 2, 0)), r, r, 18.0, 20, Color(1, 1, 1, r / 13.0), false)
 	var mesh := ArrayMesh.new()
 	st.commit(mesh, null)

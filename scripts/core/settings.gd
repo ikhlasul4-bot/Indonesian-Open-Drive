@@ -97,7 +97,7 @@ func _rebuild_effective() -> void:
 ## denser than their CSS size, so without this cap a phone renders the 3D view
 ## at 1200+ rows and the GPU drowns in pixels.
 const MAX_3D_ROWS := {"low": 720, "medium": 900, "high": 1440, "uhd": 2160}
-const MAX_3D_ROWS_MOBILE := {"low": 440, "medium": 540, "high": 660, "uhd": 800}
+const MAX_3D_ROWS_MOBILE := {"low": 600, "medium": 720, "high": 900, "uhd": 1080}
 
 ## Render scale for the current preset after the per-screen pixel cap.
 func effective_render_scale() -> float:
@@ -116,10 +116,12 @@ func max_render_scale() -> float:
 		return 1.0
 	return clampf(rows / h, 0.25, 1.0)
 
-## Lowest scale adaptive resolution may drop to (about 300 rows).
+## Lowest scale adaptive resolution may drop to: about 432 rows on phones and
+## 540 on desktop, so the picture never falls to "90s game" resolution.
 func min_render_scale() -> float:
 	var h := float(DisplayServer.window_get_size().y)
-	return clampf(300.0 / maxf(h, 1.0), 0.25, 0.5)
+	var rows := 432.0 if is_constrained_device() else 540.0
+	return clampf(rows / maxf(h, 1.0), 0.25, 1.0)
 
 func apply() -> void:
 	_rebuild_effective()

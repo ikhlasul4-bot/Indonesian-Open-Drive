@@ -17,12 +17,12 @@ void vertex() {
 void fragment() {
 	vec2 p = world_pos.xz;
 	float t = TIME * 0.4;
-	float r1 = vnoise(p * 0.9 + vec2(t, t * 0.6));
-	float r2 = vnoise(p * 2.3 - vec2(t * 0.7, t));
+	float r1 = tn(p * 0.9 + vec2(t, t * 0.6));
+	float r2 = tn(p * 2.3 - vec2(t * 0.7, t));
 	vec3 bump = normalize(vec3((r1 - 0.5) * 0.25 * ripple, 1.0, (r2 - 0.5) * 0.25 * ripple));
 	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(bump, 0.0)).xyz, 0.6 + wetness * 0.3));
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-	ALBEDO = mix(deep, shallow, vnoise(p * 0.08)) * COLOR.rgb;
+	ALBEDO = mix(deep, shallow, tn(p * 0.08)) * COLOR.rgb;
 	ROUGHNESS = 0.05;
 	METALLIC = 0.1;
 	SPECULAR = 0.6 + fres * 0.4;

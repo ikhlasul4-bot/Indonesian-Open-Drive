@@ -16,9 +16,9 @@ void vertex() {
 void fragment() {
 	vec3 base = COLOR.rgb;
 	vec2 wp = world_pos.xz;
-	float n1 = fbm3(wp * 0.11);
-	float n2 = vnoise(wp * 1.7);
-	float n3 = vnoise(wp * 0.013);
+	float n1 = tfbm(wp * 0.11);
+	float n2 = tn(wp * 1.7);
+	float n3 = tbig(wp * 0.013);
 	// macro + micro variation so large fields never look flat
 	vec3 col = base * (0.82 + 0.3 * n1) * (0.92 + 0.12 * n2);
 	col = mix(col, col * vec3(1.08, 1.02, 0.85), smoothstep(0.55, 0.8, n3) * 0.6);

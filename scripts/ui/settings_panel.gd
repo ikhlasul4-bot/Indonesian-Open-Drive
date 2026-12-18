@@ -122,7 +122,7 @@ func _refresh_presets() -> void:
 		_preset_btns[p].button_pressed = p == Settings.graphics_preset
 	if _info:
 		var parts := [
-			"%s %d%%" % [tr("RENDER_SCALE"), int(Settings.gfx("render_scale") * 100.0)],
+			"%s %d%%" % [tr("RENDER_SCALE"), int(round(Settings.effective_render_scale() * 100.0))],
 			"%s %s" % [tr("SHADOWS"), (str(Settings.gfx("shadow_size")) + " / " + str(int(Settings.gfx("shadow_distance"))) + " m") if Settings.gfx("shadows") else tr("OFF")],
 			"AA %s" % (["-", "MSAA 2x", "MSAA 4x"][Settings.gfx("msaa")] + (" + FXAA" if Settings.gfx("fxaa") else "")),
 			"%s %d m" % [tr("VIEW_DIST"), int((Settings.gfx("view_radius") + 0.5) * 256)],

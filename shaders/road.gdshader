@@ -41,9 +41,9 @@ float line_mask(float x, float along, float pos, int type, float w) {
 
 void fragment() {
 	vec2 wp = world_pos.xz;
-	float n = fbm3(wp * 0.35);
-	float fine = vnoise(wp * 9.0);
-	float patches = smoothstep(0.62, 0.66, vnoise(wp * 0.06 + 11.0));
+	float n = tfbm(wp * 0.35);
+	float fine = tn(wp * 9.0);
+	float patches = smoothstep(0.62, 0.66, tbig(wp * 0.06 + 11.0));
 	vec3 col = asphalt_color * COLOR.rgb * (0.85 + 0.25 * n) * (0.9 + 0.18 * fine);
 	col = mix(col, col * 0.72, patches * wear);                 // patched asphalt
 	// tyre tracks: slightly polished/darker in the wheel paths
@@ -57,10 +57,10 @@ void fragment() {
 			paint_col = line_type[i] == 3 ? vec3(0.85, 0.66, 0.12) : vec3(0.86, 0.86, 0.82);
 		}
 	}
-	float paint_wear = smoothstep(0.25, 0.75, vnoise(wp * 2.2)) * wear * 0.7;
+	float paint_wear = smoothstep(0.25, 0.75, tn(wp * 2.2)) * wear * 0.7;
 	paint *= 1.0 - paint_wear;
 	col = mix(col, paint_col, paint);
-	float puddle = smoothstep(0.58, 0.72, vnoise(wp * 0.23 + 3.0)) * wetness;
+	float puddle = smoothstep(0.58, 0.72, tn(wp * 0.23 + 3.0)) * wetness;
 	float wet = clamp(wetness * 0.85 + puddle, 0.0, 1.0);
 	col *= mix(1.0, 0.55, wet * (1.0 - paint * 0.5));
 	ALBEDO = col;

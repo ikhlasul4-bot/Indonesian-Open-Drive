@@ -25,14 +25,14 @@ void fragment() {
 	vec2 p = world_pos.xz * 7.0;
 	vec2 cell = floor(p);
 	vec2 f = fract(p) - 0.5;
-	float h = hash12(cell);
-	vec2 off = vec2(hash12(cell + 3.1), hash12(cell + 7.7)) - 0.5;
+	float h = thash(cell);
+	vec2 off = vec2(thash(cell + vec2(97.0, 13.0)), thash(cell + vec2(41.0, 173.0))) - 0.5;
 	float d = length(f - off * 0.5);
 	float radius = mix(0.42, 0.06, layer) * (0.7 + 0.5 * h);
 	if (d > radius || h < layer * 0.55) {
 		discard;
 	}
-	float big = vnoise(world_pos.xz * 0.15);
+	float big = tn(world_pos.xz * 0.15);
 	vec3 col = COLOR.rgb * (0.7 + 0.45 * layer) * (0.88 + 0.24 * big);
 	ALBEDO = col * mix(1.0, 0.85, wetness);
 	ROUGHNESS = 0.75;

@@ -175,7 +175,9 @@ func _paddies() -> void:
 			if stage_i >= 1 and stage_i <= 3 and lod == 0:
 				var tall = [0.0, 0.45, 0.85, 0.95][stage_i]
 				var col: Color = Terrain.CROP_COLORS[stage_i]
-				var layers := 6
+				# Shell layers cost overdraw (every layer discards most pixels), so
+				# lower presets use fewer: Low 3, Medium 4, High 5, UHD 6.
+				var layers := clampi(int(2.0 + _density * 4.0), 3, 6)
 				for k in layers:
 					var f := float(k + 1) / layers
 					var y = wy + f * tall

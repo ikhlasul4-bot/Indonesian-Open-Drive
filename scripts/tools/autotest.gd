@@ -16,6 +16,9 @@ var _phase := 0
 var _max_dt := 0.0
 var _sum_dt := 0.0
 var _n_dt := 0
+var _gpu_sum := 0.0
+var _gpu_n := 0
+var _measuring := false
 
 static func parse_args() -> Dictionary:
 	var d := {}
@@ -33,6 +36,14 @@ func _process(delta: float) -> void:
 	_max_dt = maxf(_max_dt, delta)
 	_sum_dt += delta
 	_n_dt += 1
+	if args.has("perf"):
+		var vrid := get_viewport().get_viewport_rid()
+		if not _measuring:
+			RenderingServer.viewport_set_measure_render_time(vrid, true)
+			_measuring = true
+		else:
+			_gpu_sum += RenderingServer.viewport_get_measured_render_time_gpu(vrid)
+			_gpu_n += 1
 	if game == null:
 		return
 	if not WorldEnv.active:
@@ -56,6 +67,8 @@ func _process(delta: float) -> void:
 								nodes.append(m)
 				for n in nodes:
 					n.process_mode = Node.PROCESS_MODE_DISABLED
+		if args.has("scale"):
+			get_viewport().scaling_3d_scale = float(args["scale"])
 		if args.has("nothreads"):
 			game.chunk_manager.use_threads = false
 		if args.has("hour"):
@@ -131,9 +144,12 @@ func _process(delta: float) -> void:
 		print("[autotest] t=%.0f fps=%d speed=%.0f km/h gear=%s rpm=%.0f pos=(%.0f, %.1f, %.0f) region=%s chunks=%d jobs=%d hour=%.1f weather=%s" % [
 			t, Engine.get_frames_per_second(), p.speed_kmh(), p.gear_label(), p.rpm, p.global_position.x, p.global_position.y, p.global_position.z,
 			game.current_region, cm.chunks.size(), cm.jobs.size(), WorldEnv.hour, WorldEnv.weather])
+		if args.has("tris") and t > 10.0 and not args.has("_tris_done"):
+			args["_tris_done"] = true
+			_tri_report()
 		if args.has("perf"):
-			print("[perf] draws=%d objects=%d prims=%dk process=%.1fms physics=%.1fms avg_frame=%.1fms worst_frame=%.1fms scale=%.2f nodes=%d" % [
-				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			print("[perf] gpu=%.2fms draws=%d objects=%d prims=%dk process=%.1fms physics=%.1fms avg_frame=%.1fms worst_frame=%.1fms scale=%.2f nodes=%d" % [
+				_gpu_sum / maxf(_gpu_n, 1), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 				Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000,
 				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
@@ -143,6 +159,8 @@ func _process(delta: float) -> void:
 			_max_dt = 0.0
 			_sum_dt = 0.0
 			_n_dt = 0
+			_gpu_sum = 0.0
+			_gpu_n = 0
 	if args.has("shots") and not DisplayServer.get_name() == "headless":
 		var every := float(args.get("every", "4"))
 		if t > float(args.get("first", "2")) + _shots * every and _shots < int(args.get("count", "3")):
@@ -157,6 +175,42 @@ func _set_action(a: String, v: float) -> void:
 		Input.action_press(a, v)
 	else:
 		Input.action_release(a)
+
+## Dev: triangles per category (whole scene, before culling).
+func _tri_report() -> void:
+	var cats := {}
+	var cam := get_viewport().get_camera_3d()
+	for n in game.find_children("*", "GeometryInstance3D", true, false):
+		var gi := n as GeometryInstance3D
+		if not gi.is_visible_in_tree():
+			continue
+		var d := gi.global_position.distance_to(cam.global_position) if cam else 0.0
+		var tris := 0
+		var count := 1
+		var mesh: Mesh = null
+		if gi is MeshInstance3D:
+			mesh = (gi as MeshInstance3D).mesh
+		elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh:
+			var mm := (gi as MultiMeshInstance3D).multimesh
+			mesh = mm.mesh
+			count = mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+		if mesh == null:
+			continue
+		for si in mesh.get_surface_count():
+			var arr := mesh.surface_get_arrays(si)
+			var idx = arr[Mesh.ARRAY_INDEX]
+			tris += (idx.size() if idx != null and idx.size() > 0 else (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
+		var key := str(gi.name).rstrip("0123456789@")
+		var par := gi.get_parent()
+		if par and not (par.name as String).begins_with("Chunk"):
+			key = str(par.get_script().resource_path.get_file() if par.get_script() else par.get_class()) + "/" + key
+		if gi.visibility_range_end > 0.0 and d > gi.visibility_range_end:
+			continue
+		cats[key] = cats.get(key, 0) + tris * count
+	var keys := cats.keys()
+	keys.sort_custom(func(a, b): return cats[a] > cats[b])
+	for k in keys.slice(0, 18):
+		print("[tris] %-40s %7dk" % [k, cats[k] / 1000])
 
 func _shot() -> void:
 	var img := get_viewport().get_texture().get_image()
