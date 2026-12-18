@@ -162,7 +162,8 @@ func _finalize_ready() -> void:
 	var t0 := Time.get_ticks_usec()
 	var count := 0
 	_pending_finalize.sort_custom(func(a, b): return a.lod < b.lod)
-	while not _pending_finalize.is_empty() and count < 2:
+	var max_count := 1 if Settings.is_constrained_device() else 2
+	while not _pending_finalize.is_empty() and count < max_count:
 		var job: ChunkJob = _pending_finalize.pop_front()
 		if job.cancelled or jobs.get(job.coord) != job:
 			continue

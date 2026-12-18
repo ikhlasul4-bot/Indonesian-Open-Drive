@@ -47,6 +47,9 @@ func _ready() -> void:
 	_loading.set_progress(0.0, tr("LOADING"))
 	var targs := AutoTest.parse_args()
 	if targs.has("autotest"):
+		if targs.has("preset"):
+			Settings.graphics_preset = str(targs["preset"])
+			Settings.apply()
 		var at := AutoTest.new()
 		at.game = self
 		at.args = targs
@@ -240,7 +243,7 @@ func _finish_loading() -> void:
 	_ready_to_drive = true
 	_loading.finish()
 	_loading = null
-	_adapt_scale = float(Settings.gfx("render_scale"))
+	_adapt_scale = Settings.effective_render_scale()
 	AudioManager.start_music()
 	current_region = terrain.region_at(player.global_position.x, player.global_position.z)
 	hud.big_toast(tr("R_" + current_region.to_upper()))
@@ -266,7 +269,7 @@ func _on_settings_applied() -> void:
 		chunk_manager.apply_settings()
 		if old_detail != chunk_manager.detail_radius or old_view != chunk_manager.view_radius:
 			pass   # scheduling picks up the new radii on the next frame
-	_adapt_scale = float(Settings.gfx("render_scale"))
+	_adapt_scale = Settings.effective_render_scale()
 	if env_manager:
 		env_manager._build_pool()
 
@@ -313,18 +316,22 @@ func _adaptive_resolution(delta: float) -> void:
 		return
 	_adapt_t += delta
 	_adapt_frames += 1
-	if _adapt_t < 2.0:
+	if _adapt_t < 1.5:
 		return
 	var fps := _adapt_frames / _adapt_t
 	_adapt_t = 0.0
 	_adapt_frames = 0
 	var target := 30.0 if Settings.is_constrained_device() else 55.0
-	var max_scale := float(Settings.gfx("render_scale"))
+	var max_scale := Settings.effective_render_scale()
+	var min_scale := Settings.min_render_scale()
 	var vp := get_viewport()
-	if fps < target - 3.0 and _adapt_scale > 0.5:
-		_adapt_scale = maxf(0.5, _adapt_scale - 0.05)
+	if fps < target - 3.0 and _adapt_scale > min_scale:
+		# far below target: step down faster
+		var step := 0.1 if fps < target * 0.6 else 0.05
+		_adapt_scale = maxf(min_scale, _adapt_scale - step)
 	elif fps > target + 4.0 and _adapt_scale < max_scale:
 		_adapt_scale = minf(max_scale, _adapt_scale + 0.05)
+	_adapt_scale = minf(_adapt_scale, max_scale)
 	vp.scaling_3d_scale = _adapt_scale
 
 # ------------------------------------------------------------------ pause / exit

@@ -93,11 +93,42 @@ func _rebuild_effective() -> void:
 	if OS.has_feature("web"):
 		_effective["shadow_size"] = mini(_effective["shadow_size"], 2048)
 
+## Most 3D pixel rows each preset may render. Phone screens are often 2-3x
+## denser than their CSS size, so without this cap a phone renders the 3D view
+## at 1200+ rows and the GPU drowns in pixels.
+const MAX_3D_ROWS := {"low": 720, "medium": 900, "high": 1440, "uhd": 2160}
+const MAX_3D_ROWS_MOBILE := {"low": 440, "medium": 540, "high": 660, "uhd": 800}
+
+## Render scale for the current preset after the per-screen pixel cap.
+func effective_render_scale() -> float:
+	if is_constrained_device():
+		# Phones: the preset picks a pixel-row budget instead of a fixed scale,
+		# because screen densities differ too much for one scale to fit all.
+		return max_render_scale()
+	return minf(float(gfx("render_scale")), max_render_scale())
+
+## Highest useful 3D render scale for this screen size and preset.
+func max_render_scale() -> float:
+	var rows_tbl: Dictionary = MAX_3D_ROWS_MOBILE if is_constrained_device() else MAX_3D_ROWS
+	var rows := float(rows_tbl.get(graphics_preset, 720))
+	var h := float(DisplayServer.window_get_size().y)
+	if h <= 0.0:
+		return 1.0
+	return clampf(rows / h, 0.25, 1.0)
+
+## Lowest scale adaptive resolution may drop to (about 300 rows).
+func min_render_scale() -> float:
+	var h := float(DisplayServer.window_get_size().y)
+	return clampf(300.0 / maxf(h, 1.0), 0.25, 0.5)
+
 func apply() -> void:
 	_rebuild_effective()
+	# Slow devices: cap catch-up physics steps so a slow frame cannot snowball
+	# into several physics steps the next frame (the "spiral of death").
+	Engine.max_physics_steps_per_frame = 3 if is_constrained_device() or OS.has_feature("web") else 4
 	var vp := get_viewport()
 	if vp:
-		vp.scaling_3d_scale = gfx("render_scale")
+		vp.scaling_3d_scale = effective_render_scale()
 		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][gfx("msaa")]
 		# FXAA only exists in the Forward+/Mobile renderers; Compatibility uses MSAA.
 		if RenderingServer.get_current_rendering_method() != "gl_compatibility":

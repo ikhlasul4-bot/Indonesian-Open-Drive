@@ -9,6 +9,8 @@ var root: Control
 var gauge: SpeedGauge
 var minimap: Minimap
 var map_big := false
+var _gauge_t := 0.0
+var _map_t := 0.0
 var fps_label: Label
 var clock_label: Label
 var weather_label: Label
@@ -230,13 +232,16 @@ func _process(delta: float) -> void:
 	gauge.rpm = p.rpm
 	gauge.max_rpm = p.data.max_rpm
 	gauge.gear = p.gear_label()
-	gauge.queue_redraw()
-	minimap.focus = p.global_position
-	var fwd := -p.global_transform.basis.z
-	minimap.heading = atan2(fwd.x, -fwd.z)
-	var spd_factor := clampf(p.speed_kmh() / 120.0, 0.0, 1.0)
-	minimap.meters_per_px = lerpf(1.3, 3.0, spd_factor)
-	minimap.queue_redraw()
+	# Custom-drawn widgets are redrawn at a capped rate: rebuilding the minimap
+	# road polylines every frame is a noticeable cost on phones.
+	_gauge_t -= delta
+	if _gauge_t <= 0.0:
+		_gauge_t = 1.0 / 30.0
+		gauge.queue_redraw()
+	_map_t -= delta
+	if _map_t <= 0.0:
+		_map_t = 1.0 / (10.0 if map_big else 20.0)
+		_update_minimap(p)
 	# toasts
 	if _cam_t > 0.0:
 		_cam_t -= delta
@@ -249,6 +254,17 @@ func _process(delta: float) -> void:
 		if not _touch_layout:
 			help_label.modulate.a = clampf(_help_t / 2.0, 0.0, 1.0)
 			help_label.visible = _help_t > 0.0
+
+func _update_minimap(p: PlayerVehicle) -> void:
+	minimap.focus = p.global_position
+	var fwd := -p.global_transform.basis.z
+	minimap.heading = atan2(fwd.x, -fwd.z)
+	if map_big:
+		minimap.meters_per_px = 5.0
+	else:
+		var spd_factor := clampf(p.speed_kmh() / 120.0, 0.0, 1.0)
+		minimap.meters_per_px = lerpf(1.3, 3.0, spd_factor)
+	minimap.queue_redraw()
 
 func _update_status() -> void:
 	var h: float = WorldEnv.hour

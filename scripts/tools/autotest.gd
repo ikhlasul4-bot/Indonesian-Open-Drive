@@ -13,6 +13,9 @@ var _loaded_at := -1.0
 var _log_t := 0.0
 var _shots := 0
 var _phase := 0
+var _max_dt := 0.0
+var _sum_dt := 0.0
+var _n_dt := 0
 
 static func parse_args() -> Dictionary:
 	var d := {}
@@ -27,6 +30,9 @@ func _ready() -> void:
 	_t_start = Time.get_ticks_msec()
 
 func _process(delta: float) -> void:
+	_max_dt = maxf(_max_dt, delta)
+	_sum_dt += delta
+	_n_dt += 1
 	if game == null:
 		return
 	if not WorldEnv.active:
@@ -34,6 +40,24 @@ func _process(delta: float) -> void:
 	if _loaded_at < 0.0:
 		_loaded_at = (Time.get_ticks_msec() - _t_start) / 1000.0
 		print("[autotest] loaded in %.1f s, chunks=%d, lots=%d, pois=%d" % [_loaded_at, game.chunk_manager.chunks.size(), game.lots.total_lots, game.lots.pois.size()])
+		if args.has("off"):
+			# dev profiling: switch systems off to measure what they cost
+			for name in str(args["off"]).split(","):
+				var nodes: Array = []
+				match name:
+					"env": nodes = [game.env_manager]
+					"weather": nodes = [game.weather_manager]
+					"hud": nodes = [game.hud]
+					"chunks": nodes = [game.chunk_manager]
+					"camera": nodes = [game.camera_rig]
+					_:
+						for m in game.managers:
+							if (m.get_script() as Script).resource_path.get_file().begins_with(name):
+								nodes.append(m)
+				for n in nodes:
+					n.process_mode = Node.PROCESS_MODE_DISABLED
+		if args.has("nothreads"):
+			game.chunk_manager.use_threads = false
 		if args.has("hour"):
 			game.env_manager.set_hour(float(args["hour"]))
 		if args.has("weather"):
@@ -107,6 +131,18 @@ func _process(delta: float) -> void:
 		print("[autotest] t=%.0f fps=%d speed=%.0f km/h gear=%s rpm=%.0f pos=(%.0f, %.1f, %.0f) region=%s chunks=%d jobs=%d hour=%.1f weather=%s" % [
 			t, Engine.get_frames_per_second(), p.speed_kmh(), p.gear_label(), p.rpm, p.global_position.x, p.global_position.y, p.global_position.z,
 			game.current_region, cm.chunks.size(), cm.jobs.size(), WorldEnv.hour, WorldEnv.weather])
+		if args.has("perf"):
+			print("[perf] draws=%d objects=%d prims=%dk process=%.1fms physics=%.1fms avg_frame=%.1fms worst_frame=%.1fms scale=%.2f nodes=%d" % [
+				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000,
+				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+				_sum_dt / maxf(_n_dt, 1) * 1000.0, _max_dt * 1000.0,
+				get_viewport().scaling_3d_scale, Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+			_max_dt = 0.0
+			_sum_dt = 0.0
+			_n_dt = 0
 	if args.has("shots") and not DisplayServer.get_name() == "headless":
 		var every := float(args.get("every", "4"))
 		if t > float(args.get("first", "2")) + _shots * every and _shots < int(args.get("count", "3")):

@@ -25,3 +25,17 @@ Notes:
   build-time". The official web templates are built without it, and the game
   does not depend on it.
 * Saves and settings persist in the browser's IndexedDB (`user://`).
+
+## Performance on phones
+
+* Browsers on Android and iOS render the canvas at **CSS pixel size**
+  (`display/window/dpi/allow_hidpi.web_android/web_ios = false`).
+  Phone screens are 2–3× denser than their CSS size. Rendering at full density
+  meant drawing 4–9× more pixels. In a phone emulation with a 3× density screen
+  this change took the game from 3 to 8–10 FPS. The UI is a little softer as a
+  result.
+* On phones the 3D view is limited by **pixel rows**, not by a fixed scale:
+  Low 440, Medium 540, High 660, UHD 800 rows. Adaptive resolution can lower it
+  to about 300 rows when FPS stays under 30.
+* Physics catch-up is capped at 3 steps per frame on the web and on phones. A
+  slow frame therefore cannot snowball into slower and slower frames.
