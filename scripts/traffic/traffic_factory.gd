@@ -85,8 +85,24 @@ static func parked_car_mesh() -> ArrayMesh:
 	_cache["parked_car"] = m
 	return m
 
-## Returns a CarVisual for an NPC vehicle of `type`.
+## Returns a CarVisual for an NPC vehicle of `type`, baked to a single mesh
+## (one node, one draw call; see CarBaker).
 static func build(type: String, rng: RandomNumberGenerator) -> CarVisual:
+	# Make the random choices first; if that model was baked before, take it
+	# straight from the cache (no multi-part build). Otherwise replay the
+	# same choices and build + bake it once.
+	var st := rng.state
+	var pick := _build_parts(type, rng, true)
+	if CarBaker.has(pick[1]):
+		return CarBaker.instance(pick[1], pick[2])
+	rng.state = st
+	var r := _build_parts(type, rng)
+	CarBaker.bake(r[0], r[1])
+	return r[0]
+
+## Builds the multi-node visual and returns [visual, geometry cache key].
+## With `dry`, only makes the random choices: returns [null, key, paint].
+static func _build_parts(type: String, rng: RandomNumberGenerator, dry := false) -> Array:
 	match type:
 		"car", "pickup", "police":
 			var id: String
@@ -100,36 +116,37 @@ static func build(type: String, rng: RandomNumberGenerator) -> CarVisual:
 			var paint: Color = CAR_PAINTS[rng.randi() % CAR_PAINTS.size()]
 			if type == "police":
 				paint = Color(0.93, 0.93, 0.93)
-			var v = CarFactory.build(d, {"paint": paint.to_html(false), "wheel_style": rng.randi() % 3}, 1)
+			var ws := rng.randi() % 3
+			if dry:
+				return [null, "%s_%s_%d" % [type, id, ws], paint]
+			var v = CarFactory.build(d, {"paint": paint.to_html(false), "wheel_style": ws}, 1)
 			if type == "police":
 				_add_light_bar(v, d.height + 0.02, -d.length * 0.5 + d.hood_length + d.windshield_length + 0.5, Color(0.1, 0.2, 0.9), Color(0.9, 0.1, 0.1))
 				_add_stripe(v, d, Color(0.05, 0.1, 0.35))
-			return v
+			return [v, "%s_%s_%d" % [type, id, ws]]
 		"angkot":
 			var d := VehicleCatalog.get_data("rajawali_serbaguna")
 			var col: Color = ANGKOT_COLS[rng.randi() % ANGKOT_COLS.size()]
+			if dry:
+				return [null, "angkot", col]
 			var v = CarFactory.build(d, {"paint": col.to_html(false)}, 1)
 			_add_stripe(v, d, Color(0.95, 0.95, 0.95))
 			# roof route sign
 			var kit := MeshKit.new()
 			kit.add_box(Transform3D(Basis(), Vector3(0, d.height + 0.12, -d.length * 0.5 + 0.8)), Vector3(0.9, 0.22, 0.3), Color(0.95, 0.85, 0.2))
 			_attach(v, kit, "roof_sign")
-			return v
+			return [v, "angkot"]
 		"ambulance":
 			var d := VehicleCatalog.get_data("rajawali_serbaguna")
+			if dry:
+				return [null, "ambulance", Color("f2f2f0")]
 			var v = CarFactory.build(d, {"paint": "f2f2f0"}, 1)
 			_add_stripe(v, d, Color(0.85, 0.1, 0.1))
 			_add_light_bar(v, d.height + 0.02, -d.length * 0.5 + 0.6, Color(0.9, 0.1, 0.1), Color(0.9, 0.1, 0.1))
-			return v
-		"motorcycle":
-			return _moto_visual(rng)
-		"bus":
-			return _big_vehicle("bus", rng)
-		"truck":
-			return _big_vehicle("truck", rng)
-		"box_truck":
-			return _big_vehicle("box_truck", rng)
-	return _moto_visual(rng)
+			return [v, "ambulance"]
+		"bus", "truck", "box_truck":
+			return _big_vehicle(type, rng, dry)
+	return _moto_visual(rng, dry)
 
 static func _attach(v: CarVisual, kit: MeshKit, name: String, mat: Material = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -163,14 +180,19 @@ static func _add_light_bar(v: CarVisual, y: float, z: float, c1: Color, c2: Colo
 	var r := _attach(v, rk, "BeaconR", Mats.emissive(c2, 4.0))
 	v.set_meta("beacons", [l, r])
 
-static func _moto_visual(rng: RandomNumberGenerator) -> CarVisual:
-	var v := CarVisual.new()
+static func _moto_visual(rng: RandomNumberGenerator, dry := false) -> Array:
 	var body_cols := [Color(0.1, 0.1, 0.12), Color(0.85, 0.1, 0.1), Color(0.95, 0.95, 0.95), Color(0.1, 0.3, 0.7), Color(0.5, 0.5, 0.55), Color(0.9, 0.6, 0.7)]
 	var helmets := [Color(0.95, 0.95, 0.95), Color(0.1, 0.1, 0.1), Color(0.85, 0.1, 0.1), Color(0.2, 0.5, 0.2), Color(0.95, 0.7, 0.1)]
 	var shirts := [Color(0.2, 0.3, 0.6), Color(0.15, 0.5, 0.25), Color(0.8, 0.2, 0.2), Color(0.3, 0.3, 0.3), Color(0.9, 0.85, 0.7), Color(0.95, 0.5, 0.1)]
+	var bc: Color = body_cols[rng.randi() % body_cols.size()]
+	var hc: Color = helmets[rng.randi() % helmets.size()]
+	var sc: Color = shirts[rng.randi() % shirts.size()]
+	if dry:
+		return [null, "moto_%s_%s_%s" % [bc.to_html(), hc.to_html(), sc.to_html()], Color(0.8, 0.8, 0.8)]
+	var v := CarVisual.new()
 	var body := MeshInstance3D.new()
 	body.name = "Body"
-	body.mesh = motorcycle_mesh(body_cols[rng.randi() % body_cols.size()], true, helmets[rng.randi() % helmets.size()], shirts[rng.randi() % shirts.size()])
+	body.mesh = motorcycle_mesh(bc, true, hc, sc)
 	v.add_child(body)
 	v.body = body
 	var lamps := {}
@@ -193,11 +215,13 @@ static func _moto_visual(rng: RandomNumberGenerator) -> CarVisual:
 	v.lamps = lamps
 	v.lamp_mats = CarFactory._lamps()
 	v.set_lamp_state(true, false, false, false, false)   # motorbikes ride with lights on (law)
-	return v
+	return [v, "moto_%s_%s_%s" % [bc.to_html(), hc.to_html(), sc.to_html()]]
 
-static func _big_vehicle(type: String, rng: RandomNumberGenerator) -> CarVisual:
+static func _big_vehicle(type: String, rng: RandomNumberGenerator, dry := false) -> Array:
 	var variant := rng.randi() % 3
 	var key := "%s_%d" % [type, variant]
+	if dry:
+		return [null, key, Color(0.8, 0.8, 0.8)]
 	var v := CarVisual.new()
 	var body := MeshInstance3D.new()
 	body.name = "Body"
@@ -288,4 +312,4 @@ static func _big_vehicle(type: String, rng: RandomNumberGenerator) -> CarVisual:
 		v.lamps[k] = mi
 	v.lamp_mats = CarFactory._lamps()
 	v.set_lamp_state(false, false, false, false, false)
-	return v
+	return [v, key]

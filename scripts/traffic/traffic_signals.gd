@@ -14,23 +14,14 @@ var roads: RoadNetwork
 var _time := 0.0
 var _offset: Dictionary = {}        # node -> seconds
 var _group: Dictionary = {}         # Vector2i(node, edge) -> 0/1
-var _heads: Array = []              # [{node, group, lamps:[r,y,g]}]
+var _heads: Array = []              # [{node, group, mi}]
 var _last_states: Dictionary = {}   # head index -> state
-var _mats: Dictionary = {}
+const LIT := {"red": 0.0, "yellow": 1.0, "green": 2.0}
 
 func setup(net: RoadNetwork) -> void:
 	roads = net
-	_mats = {
-		"r_on": Mats.emissive(Color(1.0, 0.12, 0.08), 3.5), "r_off": Mats.emissive(Color(0.25, 0.04, 0.03), 0.0),
-		"y_on": Mats.emissive(Color(1.0, 0.7, 0.05), 3.0), "y_off": Mats.emissive(Color(0.25, 0.18, 0.02), 0.0),
-		"g_on": Mats.emissive(Color(0.1, 1.0, 0.45), 3.0), "g_off": Mats.emissive(Color(0.03, 0.2, 0.08), 0.0),
-	}
-	var pole_mesh := _pole_mesh()
-	var lamp_mesh := SphereMesh.new()
-	lamp_mesh.radius = 0.11
-	lamp_mesh.height = 0.2
-	lamp_mesh.radial_segments = 10
-	lamp_mesh.rings = 5
+	var head_mesh := _head_mesh()
+	var view := 220.0 if Settings.is_constrained_device() else 320.0
 	for n in roads.node_pos.size():
 		if not roads.node_signal[n]:
 			continue
@@ -51,24 +42,69 @@ func setup(net: RoadNetwork) -> void:
 			var toward := -away
 			var left := RoadEdge.left_of(toward)
 			var base := re.pos_at(s) + left * (re.half_paved + 0.6) - toward * 0.5
-			var head := Node3D.new()
+			# One node and one draw call per signal; the lit lamp is a shader uniform.
+			var head := MeshInstance3D.new()
+			head.mesh = head_mesh
+			head.visibility_range_end = view
 			add_child(head)
 			head.global_transform = Transform3D(Basis.looking_at(away, Vector3.UP), base)
-			var pole := MeshInstance3D.new()
-			pole.mesh = pole_mesh
-			pole.visibility_range_end = 320.0
-			head.add_child(pole)
-			var lamps := []
-			for i in 3:
-				var l := MeshInstance3D.new()
-				l.mesh = lamp_mesh
-				# local -Z points 'away' from the junction, i.e. toward approaching drivers
-				l.position = Vector3(0, 4.55 - i * 0.3, -0.13)
-				l.visibility_range_end = 320.0
-				l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				head.add_child(l)
-				lamps.append(l)
-			_heads.append({"node": n, "group": g, "lamps": lamps})
+			_heads.append({"node": n, "group": g, "mi": head})
+
+## Pole, housing and three lamp lenses merged into one mesh (UV2.x tags the lamps).
+func _head_mesh() -> ArrayMesh:
+	var pole := _pole_mesh()
+	var arrays := pole.surface_get_arrays(0)
+	var V: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var C: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var I := PackedInt32Array()
+	var idx = arrays[Mesh.ARRAY_INDEX]
+	if idx is PackedInt32Array and (idx as PackedInt32Array).size() > 0:
+		I = idx
+	else:
+		for j in V.size():
+			I.append(j)
+	var T2 := PackedVector2Array()
+	T2.resize(V.size())
+	T2.fill(Vector2.ZERO)
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.11
+	sphere.height = 0.2
+	sphere.radial_segments = 10
+	sphere.rings = 5
+	var sa := sphere.get_mesh_arrays()
+	var sv: PackedVector3Array = sa[Mesh.ARRAY_VERTEX]
+	var sn: PackedVector3Array = sa[Mesh.ARRAY_NORMAL]
+	var si: PackedInt32Array = sa[Mesh.ARRAY_INDEX]
+	for i in 3:
+		# local -Z points 'away' from the junction, i.e. toward approaching drivers
+		var xf := Transform3D(Basis(), Vector3(0, 4.55 - i * 0.3, -0.13))
+		var base := V.size()
+		V.append_array(xf * sv)
+		N.append_array(sn)
+		var cc := PackedColorArray()
+		cc.resize(sv.size())
+		cc.fill(Color(1, 1, 1))
+		C.append_array(cc)
+		var t2 := PackedVector2Array()
+		t2.resize(sv.size())
+		t2.fill(Vector2(i + 1, 0.0))
+		T2.append_array(t2)
+		for j in si:
+			I.append(base + j)
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = V
+	a[Mesh.ARRAY_NORMAL] = N
+	a[Mesh.ARRAY_COLOR] = C
+	a[Mesh.ARRAY_TEX_UV2] = T2
+	a[Mesh.ARRAY_INDEX] = I
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/traffic_light.gdshader")
+	m.surface_set_material(0, mat)
+	return m
 
 func _pole_mesh() -> ArrayMesh:
 	var k := MeshKit.new()
@@ -96,6 +132,11 @@ func _state_for(node: int, g: int) -> String:
 	return "red"
 
 func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("signals", _pt)
+
+func _process_body(delta: float) -> void:
 	_time += delta
 	var cam := get_viewport().get_camera_3d()
 	var cp := cam.global_position if cam else Vector3.ZERO
@@ -108,7 +149,4 @@ func _process(delta: float) -> void:
 		if _last_states.get(i, "") == st:
 			continue
 		_last_states[i] = st
-		var lamps: Array = h["lamps"]
-		lamps[0].material_override = _mats["r_on" if st == "red" else "r_off"]
-		lamps[1].material_override = _mats["y_on" if st == "yellow" else "y_off"]
-		lamps[2].material_override = _mats["g_on" if st == "green" else "g_off"]
+		(h["mi"] as MeshInstance3D).set_instance_shader_parameter("lit", LIT[st])

@@ -9,10 +9,32 @@ var _tabs: TabContainer
 var _preset_btns: Dictionary = {}
 var _info: Label
 var _track_opt: OptionButton
+var _narrow := false             # portrait phone: labels go above their controls
+var _back: Button
 
 func _ready() -> void:
 	theme = UiTheme.get_theme()
-	custom_minimum_size = Vector2(min(760.0, get_viewport_rect().size.x - 24.0), min(560.0, get_viewport_rect().size.y - 24.0))
+	_build()
+	visibility_changed.connect(func():
+		if is_visible_in_tree() and _back:
+			_back.grab_focus.call_deferred())
+	Settings.screen_changed.connect(func():
+		if _is_narrow() != _narrow:
+			_build())
+
+func _is_narrow() -> bool:
+	return get_viewport_rect().size.x < 700.0
+
+## (Re)builds the whole panel for the current screen shape, keeping the tab.
+func _build() -> void:
+	var tab := _tabs.current_tab if _tabs else 0
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
+	_preset_btns.clear()
+	_narrow = _is_narrow()
+	var vs := get_viewport_rect().size
+	custom_minimum_size = Vector2(minf(760.0, vs.x - 24.0), minf(760.0 if _narrow else 560.0, vs.y - 24.0))
 	var v := VBoxContainer.new()
 	add_child(v)
 	var head := HBoxContainer.new()
@@ -30,8 +52,11 @@ func _ready() -> void:
 	_tabs.add_child(_scroll(_audio_tab(), tr("AUDIO")))
 	_tabs.add_child(_scroll(_controls_tab(), tr("CONTROLS")))
 	_tabs.add_child(_scroll(_language_tab(), tr("LANGUAGE")))
+	_tabs.current_tab = clampi(tab, 0, _tabs.get_tab_count() - 1)
 	_refresh_presets()
-	back.grab_focus.call_deferred()
+	_back = back
+	if is_visible_in_tree():
+		back.grab_focus.call_deferred()
 
 func _close() -> void:
 	Settings.save_settings()
@@ -55,12 +80,21 @@ func _scroll(content: Control, tab_name: String) -> ScrollContainer:
 	sc.add_child(m)
 	return sc
 
-func _row(text: String, ctrl: Control) -> HBoxContainer:
-	var h := HBoxContainer.new()
+func _row(text: String, ctrl: Control) -> Control:
 	var l := UiTheme.label(text, 18)
-	l.custom_minimum_size = Vector2(250, 0)
-	h.add_child(l)
 	ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if _narrow and not ctrl is CheckButton:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 4)
+		col.add_child(l)
+		col.add_child(ctrl)
+		return col
+	var h := HBoxContainer.new()
+	if _narrow:
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		l.custom_minimum_size = Vector2(250, 0)
+	h.add_child(l)
 	h.add_child(ctrl)
 	return h
 
@@ -98,7 +132,8 @@ func _graphics_tab() -> Control:
 	var v := VBoxContainer.new()
 	var presets := HBoxContainer.new()
 	for p in Settings.PRESET_NAMES:
-		var b := UiTheme.button(tr("Q_" + p.to_upper()), Vector2(120, 50), 18)
+		var b := UiTheme.button(tr("Q_" + p.to_upper()), Vector2(0 if _narrow else 120, 50), 18)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
 		b.pressed.connect(func():
 			Settings.set_preset(p)

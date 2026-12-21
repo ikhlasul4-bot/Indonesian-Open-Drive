@@ -228,6 +228,11 @@ func _set_gear(g: int) -> void:
 
 # ------------------------------------------------------------------ physics
 func _physics_process(delta: float) -> void:
+	var _pt := Prof.now()
+	_physics_process_body(delta)
+	Prof.add("player_phys", _pt)
+
+func _physics_process_body(delta: float) -> void:
 	if data == null:
 		return
 	_read_input(delta)
@@ -436,6 +441,11 @@ func _physics_process(delta: float) -> void:
 	_prev_pos = global_position
 
 func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("player", _pt)
+
+func _process_body(delta: float) -> void:
 	if data == null or visual == null:
 		return
 	# Indicators auto-cancel after completing a turn.
@@ -488,3 +498,5 @@ func teleport(pos: Vector3, yaw: float) -> void:
 	rpm = data.idle_rpm
 	_set_gear(1)
 	PhysicsServer3D.body_set_state(get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, global_transform)
+	# a jump, not motion: don't let physics interpolation streak across it
+	reset_physics_interpolation()

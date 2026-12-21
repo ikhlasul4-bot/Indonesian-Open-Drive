@@ -104,6 +104,11 @@ func _pick_next() -> String:
 	return "clear"
 
 func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("weather", _pt)
+
+func _process_body(delta: float) -> void:
 	if auto_cycle:
 		_timer -= delta
 		if _timer <= 0.0:

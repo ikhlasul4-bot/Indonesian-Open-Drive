@@ -70,7 +70,12 @@ func update_focus(pos: Vector3, velocity: Vector3) -> void:
 	_focus = pos
 	_predicted = pos + velocity * 2.5
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("chunks", _pt)
+
+func _process_body(_delta: float) -> void:
 	if terrain == null:
 		return
 	var center := coord_of(_focus)

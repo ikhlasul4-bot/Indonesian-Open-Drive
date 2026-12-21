@@ -199,17 +199,28 @@ func add_gable_roof(c: Vector3, sx: float, sz: float, h: float, yaw: float, col:
 	add_tri(w2, w3, c + b * Vector3(sx * 0.5, h * (sz * 0.5) / hz, 0), wall_col)
 	add_quad(e0, e1, e2, e3, col.darkened(0.45))
 
+## Appends another kit's geometry (optionally transformed) so both draw as
+## one surface with one material.
 func append_kit(other: MeshKit, xf := Transform3D.IDENTITY) -> void:
+	if other == null or other.verts.is_empty():
+		return
 	var base := verts.size()
-	var nb := xf.basis.orthonormalized()
-	for i in other.verts.size():
-		verts.append(xf * other.verts[i])
-		normals.append(nb * other.normals[i])
+	if xf == Transform3D.IDENTITY:
+		verts.append_array(other.verts)
+		normals.append_array(other.normals)
+	else:
+		var nb := xf.basis.orthonormalized()
+		for i in other.verts.size():
+			verts.append(xf * other.verts[i])
+			normals.append(nb * other.normals[i])
 	colors.append_array(other.colors)
 	uvs.append_array(other.uvs)
 	uv2s.append_array(other.uv2s)
-	for idx in other.indices:
-		indices.append(idx + base)
+	var start := indices.size()
+	indices.append_array(other.indices)
+	for j in range(start, indices.size()):
+		indices[j] += base
+	use_uv2 = use_uv2 or other.use_uv2
 
 func to_arrays() -> Array:
 	var arr := []

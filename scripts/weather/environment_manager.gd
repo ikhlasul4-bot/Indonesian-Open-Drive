@@ -71,6 +71,11 @@ func unregister_lamps(coord: Vector2i) -> void:
 	_lamp_points.erase(coord)
 
 func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("env", _pt)
+
+func _process_body(delta: float) -> void:
 	if not paused:
 		hour = fposmod(hour + delta / (60.0 * minutes_per_game_hour), 24.0)
 	GameState.time_of_day = hour

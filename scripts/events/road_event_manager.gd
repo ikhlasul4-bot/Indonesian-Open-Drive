@@ -65,6 +65,11 @@ func _peds() -> PedestrianManager:
 	return null
 
 func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("events", _pt)
+
+func _process_body(delta: float) -> void:
 	if game == null or not WorldEnv.active:
 		return
 	var player: PlayerVehicle = game.player
@@ -179,7 +184,7 @@ func _npc(e: RoadEvent, type: String, xf: Transform3D, yaw_off := 0.0) -> void:
 	if pm == null:
 		return
 	var fwd := -xf.basis.z
-	var spot := {"type": type, "pos": xf.origin, "yaw": atan2(-fwd.x, -fwd.z) + yaw_off, "radius": 2.0}
+	var spot := {"type": type, "pos": xf.origin, "yaw": atan2(-fwd.x, -fwd.z) + yaw_off, "radius": 2.0, "event": true}
 	e.spots.append(spot)
 	pm.extra_spots.append(spot)
 

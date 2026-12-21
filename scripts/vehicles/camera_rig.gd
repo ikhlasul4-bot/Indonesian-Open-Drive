@@ -16,10 +16,12 @@ var _cine_timer := 0.0
 var _look_offset := 0.0          # touch/mouse orbit offset
 var _shake := 0.0
 var _rng := RandomNumberGenerator.new()
+var _cut := false                # camera jumped: skip interpolation once
+var _fov := 68.0                 # landscape fov; Settings.apply_fov adapts it to portrait
 
 func _ready() -> void:
 	camera = Camera3D.new()
-	camera.fov = 68.0
+	Settings.apply_fov(camera, _fov)
 	camera.near = 0.08
 	camera.far = 2600.0
 	add_child(camera)
@@ -33,6 +35,7 @@ func attach(v: PlayerVehicle) -> void:
 	_yaw = v.global_rotation.y
 	_pos = _chase_point(1.0)
 	camera.global_position = _pos
+	camera.reset_physics_interpolation()
 
 func _on_crash(intensity: float) -> void:
 	_shake = clampf(intensity * 0.05, 0.0, 0.6)
@@ -44,6 +47,7 @@ func set_mode(m: int) -> void:
 	mode = m
 	if mode == Mode.CINEMATIC:
 		_new_cine_shot()
+	_cut = true
 	if target and target.visual:
 		# hide the steering wheel/interior detail in exterior views is unnecessary;
 		# but hide body in cockpit? Body stays visible (pillars, dash) for immersion.
@@ -61,13 +65,27 @@ func _unhandled_input(event: InputEvent) -> void:
 func _chase_point(dist_mult: float) -> Vector3:
 	var d := target.data
 	var dist := (d.length * 0.9 + 3.2) * Settings.camera_distance * dist_mult
+	if Settings.portrait:
+		dist *= 1.15     # narrower horizontal view: step back a little
 	var height := d.height * 0.75 + 1.0 + dist * 0.12
 	var back := Vector3(sin(_yaw + _look_offset), 0, cos(_yaw + _look_offset))
 	return target.global_position + back * dist + Vector3.UP * height
 
 func _physics_process(delta: float) -> void:
+	var _pt := Prof.now()
+	_physics_process_body(delta)
+	Prof.add("camera", _pt)
+
+func _physics_process_body(delta: float) -> void:
 	if target == null or not is_instance_valid(target):
 		return
+	_update_view(delta)
+	Settings.apply_fov(camera, _fov)
+	if _cut:
+		_cut = false
+		camera.reset_physics_interpolation()
+
+func _update_view(delta: float) -> void:
 	var vel := target.linear_velocity
 	var spd := vel.length()
 	var fwd := -target.global_transform.basis.z
@@ -94,11 +112,15 @@ func _physics_process(delta: float) -> void:
 			if WorldEnv.terrain:
 				var gh: float = WorldEnv.terrain.height(want.x, want.z) + 0.8
 				want.y = maxf(want.y, gh)
+			if _pos.distance_to(want) > 40.0:
+				# car was reset / teleported: cut instead of flying across the map
+				_pos = want
+				_cut = true
 			_pos = _pos.lerp(want, 1.0 - exp(-delta * 9.0))
 			camera.global_position = _pos + shake
 			var look := target.global_position + Vector3.UP * (target.data.height * 0.55 + 0.4) + fwd * 2.0
 			camera.look_at(look, Vector3.UP)
-			camera.fov = lerpf(camera.fov, 66.0 + clampf(spd * 0.35, 0.0, 16.0), 1.0 - exp(-delta * 2.0))
+			_fov = lerpf(_fov, 66.0 + clampf(spd * 0.35, 0.0, 16.0), 1.0 - exp(-delta * 2.0))
 			camera.near = 0.1
 		Mode.COCKPIT:
 			var eye: Node3D = target.visual.cockpit_eye
@@ -106,12 +128,12 @@ func _physics_process(delta: float) -> void:
 			camera.global_transform = xf
 			camera.rotate_object_local(Vector3.UP, _look_offset)
 			camera.global_position += shake * 0.3
-			camera.fov = lerpf(camera.fov, 72.0 + clampf(spd * 0.15, 0.0, 8.0), 1.0 - exp(-delta * 2.0))
+			_fov = lerpf(_fov, 72.0 + clampf(spd * 0.15, 0.0, 8.0), 1.0 - exp(-delta * 2.0))
 			camera.near = 0.03
 		Mode.HOOD:
 			var xf := target.global_transform
 			camera.global_transform = xf.translated_local(Vector3(0, target.data.height * 0.82, -target.data.length * 0.12))
-			camera.fov = 72.0
+			_fov = 72.0
 			camera.near = 0.05
 		Mode.CINEMATIC:
 			_cine_timer -= delta
@@ -120,7 +142,7 @@ func _physics_process(delta: float) -> void:
 				_new_cine_shot()
 			camera.global_position = _cine_pos
 			camera.look_at(target.global_position + Vector3.UP * 0.8, Vector3.UP)
-			camera.fov = clampf(lerpf(58.0, 22.0, dist / 60.0), 22.0, 60.0)
+			_fov = clampf(lerpf(58.0, 22.0, dist / 60.0), 22.0, 60.0)
 			camera.near = 0.1
 
 func _new_cine_shot() -> void:
@@ -137,6 +159,7 @@ func _new_cine_shot() -> void:
 	else:
 		p.y += h
 	_cine_pos = p
+	_cut = true
 
 ## Touch/mouse drag look-around (radians offset, recentres automatically).
 func add_look(delta_yaw: float) -> void:

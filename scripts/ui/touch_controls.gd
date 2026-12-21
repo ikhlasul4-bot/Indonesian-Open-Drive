@@ -10,6 +10,7 @@ extends CanvasLayer
 class TButton:
 	var action := ""
 	var icon: Texture2D
+	var icon_src := Rect2()       # region of the shared icon atlas
 	var rect := Rect2()
 	var round := false
 	var color := Color(1, 1, 1)
@@ -21,6 +22,9 @@ var buttons: Array = []
 var _fingers: Dictionary = {}     # index -> TButton
 var _mouse_btn: TButton = null
 var _canvas: Control
+var _atlas: ImageTexture          # all icons in one texture: one batched draw
+## Height the controls take up from the bottom edge (HUD keeps clear of it).
+var controls_top := 0.0
 
 func _ready() -> void:
 	layer = 6
@@ -37,7 +41,9 @@ func _ready() -> void:
 	_make("horn", "horn", Color(1, 1, 1), true)
 	_make("headlights", "lights", Color(1, 1, 0.8), true)
 	_make("reset_vehicle", "reset", Color(1, 1, 1), true)
+	_build_atlas()
 	get_viewport().size_changed.connect(_layout)
+	Settings.screen_changed.connect(_layout)
 	EventBus.settings_applied.connect(_on_settings)
 	_on_settings()
 
@@ -49,6 +55,25 @@ func _make(action: String, icon_name: String, col: Color, small := false) -> voi
 	b.round = small or action == "handbrake"
 	buttons.append(b)
 
+## Packs the button icons side by side into one texture, so the whole control
+## set costs a handful of draw calls instead of one per icon.
+func _build_atlas() -> void:
+	var x := 0
+	var h := 0
+	var imgs: Array = []
+	for b in buttons:
+		var img: Image = b.icon.get_image()
+		img.convert(Image.FORMAT_RGBA8)
+		imgs.append(img)
+		b.icon_src = Rect2(x, 0, img.get_width(), img.get_height())
+		x += img.get_width() + 2
+		h = maxi(h, img.get_height())
+	var atlas := Image.create(x, h, false, Image.FORMAT_RGBA8)
+	for i in buttons.size():
+		var img: Image = imgs[i]
+		atlas.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(buttons[i].icon_src.position))
+	_atlas = ImageTexture.create_from_image(atlas)
+
 func _on_settings() -> void:
 	visible = Settings.touch_controls_wanted()
 	if not visible:
@@ -57,7 +82,11 @@ func _on_settings() -> void:
 
 func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
-	var s := clampf(minf(vp.x / 1280.0, vp.y / 720.0), 0.6, 1.6) * Settings.touch_scale
+	# Sized from the screen's short side, so phones (whose UI canvas is
+	# smaller, see Settings) get big thumb-sized buttons; the two clusters
+	# (606 units wide) must still fit side by side on a phone held upright.
+	var s := minf(minf(vp.x, vp.y) / 560.0 * Settings.touch_scale, (vp.x - 24.0) / 606.0)
+	s = maxf(s, 0.4)
 	var m := 22.0 * s
 	var big := 132.0 * s
 	var gap := 18.0 * s
@@ -80,6 +109,9 @@ func _layout() -> void:
 				b.rect = Rect2(m, vp.y - m - big - gap - 60.0 * s, 60.0 * s, 60.0 * s)
 			"reset_vehicle":
 				b.rect = Rect2(m + 60.0 * s + gap, vp.y - m - big - gap - 60.0 * s, 60.0 * s, 60.0 * s)
+	controls_top = 0.0
+	for b in buttons:
+		controls_top = maxf(controls_top, vp.y - b.rect.position.y)
 	_canvas.queue_redraw()
 
 func _button_at(p: Vector2) -> TButton:
@@ -170,21 +202,18 @@ func _notification(what: int) -> void:
 func _draw_buttons() -> void:
 	for b in buttons:
 		var r: Rect2 = b.rect
-		var bg := Color(0.05, 0.06, 0.08, 0.42) if not b.pressed else Color(b.color.r, b.color.g, b.color.b, 0.5)
-		var border := Color(b.color.r, b.color.g, b.color.b, 0.75 if b.pressed else 0.4)
-		if b.round:
-			var c := r.get_center()
-			var rad := minf(r.size.x, r.size.y) * 0.5
-			_canvas.draw_circle(c, rad, bg)
-			_canvas.draw_arc(c, rad, 0, TAU, 48, border, 3.0, true)
-		else:
-			var sb := StyleBoxFlat.new()
-			sb.bg_color = bg
-			sb.set_corner_radius_all(int(minf(r.size.x, r.size.y) * 0.22))
-			sb.border_color = border
-			sb.set_border_width_all(3)
-			sb.anti_aliasing = true
-			_canvas.draw_style_box(sb, r)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.05, 0.06, 0.08, 0.42) if not b.pressed else Color(b.color.r, b.color.g, b.color.b, 0.5)
+		sb.border_color = Color(b.color.r, b.color.g, b.color.b, 0.75 if b.pressed else 0.4)
+		sb.set_border_width_all(3)
+		sb.anti_aliasing = true
+		# round buttons are a box with fully rounded corners: one draw each
+		var rad := minf(r.size.x, r.size.y) * (0.5 if b.round else 0.22)
+		sb.set_corner_radius_all(int(rad))
+		sb.corner_detail = 12
+		_canvas.draw_style_box(sb, r)
+	for b in buttons:
+		var r: Rect2 = b.rect
 		var isz := minf(r.size.x, r.size.y) * 0.62
 		var ir := Rect2(r.get_center() - Vector2(isz, isz) * 0.5, Vector2(isz, isz))
-		_canvas.draw_texture_rect(b.icon, ir, false, Color(b.color.r, b.color.g, b.color.b, 0.95 if b.pressed else 0.8))
+		_canvas.draw_texture_rect_region(_atlas, ir, b.icon_src, Color(b.color.r, b.color.g, b.color.b, 0.95 if b.pressed else 0.8))

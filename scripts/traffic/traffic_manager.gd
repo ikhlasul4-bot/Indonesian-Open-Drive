@@ -355,6 +355,11 @@ func _lane_remove(c: TCar) -> void:
 
 # ------------------------------------------------------------------ simulation
 func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("traffic", _pt)
+
+func _process_body(delta: float) -> void:
 	if game == null or not WorldEnv.active or game.player == null:
 		return
 	_frame += 1
@@ -653,7 +658,7 @@ func _place(c: TCar, dt: float) -> void:
 	var basis := Basis.looking_at(f, Vector3.UP)
 	c.body.global_transform = Transform3D(basis, p + Vector3.UP * 0.02)
 	c.spin += c.v * dt / 0.32
-	if not c.visual.wheels.is_empty():
+	if c.visual.has_wheels():
 		c.visual.animate_wheels(0.0, c.spin)
 
 func _lights(c: TCar, night: bool) -> void:
@@ -664,15 +669,16 @@ func _lights(c: TCar, night: bool) -> void:
 	var ir := blink and (hazard or (near_turn and c.indicator == 1))
 	if c.visual.lamps.has("head"):
 		c.visual.set_lamp_state(night or c.type == "motorcycle", c.braking, false, il, ir)
-	if c.emergency and c.visual.has_meta("beacons"):
-		var b: Array = c.visual.get_meta("beacons")
-		var ph := fmod(Time.get_ticks_msec() / 1000.0, 0.5) < 0.25
-		if b.size() == 2:
-			b[0].visible = ph
-			b[1].visible = not ph
+	if c.emergency:
+		c.visual.set_beacons(fmod(Time.get_ticks_msec() / 1000.0, 0.5) < 0.25)
 
 ## Emergency vehicles ask cars ahead to pull over (called each frame for sirens).
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	var _pt := Prof.now()
+	_physics_process_body(delta)
+	Prof.add("traffic_phys", _pt)
+
+func _physics_process_body(_delta: float) -> void:
 	if game == null or not WorldEnv.active:
 		return
 	for e: TCar in cars:

@@ -13,6 +13,9 @@ var orbit_pitch := 0.18
 var orbit_dist := 6.5
 var _drag := false
 var focus_height := 0.7
+## Portrait only: how far up the car is moved on screen, as a fraction of half
+## the screen height, to clear the UI below it.
+var portrait_lift := 0.0
 
 func _ready() -> void:
 	var env := Environment.new()
@@ -44,15 +47,20 @@ func _ready() -> void:
 	turntable = Node3D.new()
 	add_child(turntable)
 	camera = Camera3D.new()
-	camera.fov = 45.0
 	add_child(camera)
+	_fit_screen()
+	Settings.screen_changed.connect(_fit_screen)
 	camera.current = true
+
+func _fit_screen() -> void:
+	Settings.apply_fov(camera, 45.0, 1.25)
 
 func _build_set() -> void:
 	var k := MeshKit.new()
 	# Floor tiles (checker of two warm greys), raised turntable disc
-	for x in range(-8, 8):
-		for z in range(-8, 6):
+	# (wide enough that a tall portrait view never sees past the floor)
+	for x in range(-14, 14):
+		for z in range(-8, 16):
 			var c := Color(0.36, 0.35, 0.33) if (x + z) % 2 == 0 else Color(0.31, 0.3, 0.29)
 			k.add_quad(Vector3(x, 0, z), Vector3(x + 1, 0, z), Vector3(x + 1, 0, z + 1), Vector3(x, 0, z + 1), c)
 	k.add_cylinder(Transform3D(Basis(), Vector3(0, 0.04, 0)), 3.1, 3.1, 0.08, 48, Color(0.18, 0.18, 0.2))
@@ -109,6 +117,15 @@ func _process(delta: float) -> void:
 	var p := Vector3(sin(orbit_yaw) * cos(orbit_pitch), sin(orbit_pitch), cos(orbit_yaw) * cos(orbit_pitch)) * orbit_dist
 	camera.position = p + Vector3(0, focus_height, 0)
 	camera.look_at(Vector3(0, focus_height, 0), Vector3.UP)
+	if Settings.portrait and portrait_lift > 0.0:
+		# off-centre lens: the car sits higher in the frame, above the menu,
+		# without tilting the view down onto the floor
+		var vs := get_viewport().get_visible_rect().size
+		var half_w := camera.near * tan(deg_to_rad(camera.fov) * 0.5)
+		var half_h := half_w * vs.y / maxf(vs.x, 1.0)
+		camera.set_frustum(half_w * 2.0, Vector2(0, -portrait_lift * half_h), camera.near, camera.far)
+	elif camera.projection != Camera3D.PROJECTION_PERSPECTIVE:
+		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 
 ## Drag-to-orbit (mouse or one finger) for the garage preview.
 func handle_drag(event: InputEvent) -> bool:

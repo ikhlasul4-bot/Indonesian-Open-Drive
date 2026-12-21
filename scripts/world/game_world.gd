@@ -52,12 +52,20 @@ func _ready() -> void:
 			Settings.apply()
 		if targs.has("noadapt"):
 			Settings.adaptive_resolution = false
+		if targs.has("touch"):
+			# test the phone layout on desktop (not saved)
+			Settings.touch_controls_mode = "always"
 		var at := AutoTest.new()
 		at.game = self
 		at.args = targs
 		add_child(at)
 
 func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("world", _pt)
+
+func _process_body(delta: float) -> void:
 	if not _ready_to_drive:
 		_load_step()
 		return
@@ -153,6 +161,11 @@ func _build_environment() -> void:
 	chunk_manager = ChunkManager.new()
 	chunk_manager.name = "Chunks"
 	add_child(chunk_manager)
+	# Physics interpolation (project setting) smooths the player car and the
+	# camera between physics ticks. Everything below is either static or moved
+	# every rendered frame in _process, so it must not be interpolated.
+	for n in [weather_manager, env_manager, chunk_manager]:
+		n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	chunk_manager.setup(terrain, roads, lots)
 	chunk_manager.chunk_loaded.connect(_on_chunk_loaded)
 	chunk_manager.chunk_unloaded.connect(_on_chunk_unloaded)
@@ -208,6 +221,7 @@ func _finish_loading() -> void:
 	hud.minimap.setup(roads, lots.pois)
 	touch = TouchControls.new()
 	add_child(touch)
+	hud._apply_layout()      # the HUD keeps clear of the touch controls
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
 	pause_menu.resume_requested.connect(_resume)
@@ -231,6 +245,8 @@ func _finish_loading() -> void:
 				continue
 			var m: Node = scr.new()
 			m.set("game", self)
+			# traffic / people / event props move in _process: no interpolation
+			m.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 			add_child(m)
 			managers.append(m)
 	# Replay chunk_loaded for chunks built during the loading screen so late

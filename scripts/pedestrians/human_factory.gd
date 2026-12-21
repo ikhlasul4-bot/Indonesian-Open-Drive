@@ -12,6 +12,14 @@ const PANTS := [Color(0.15, 0.17, 0.25), Color(0.28, 0.24, 0.2), Color(0.12, 0.1
 const HIJAB := [Color(0.9, 0.88, 0.82), Color(0.25, 0.35, 0.55), Color(0.55, 0.2, 0.35), Color(0.2, 0.2, 0.22), Color(0.6, 0.5, 0.35), Color(0.35, 0.55, 0.5)]
 
 static var _cache: Dictionary = {}
+static var _baked: Dictionary = {}
+static var _material: ShaderMaterial
+
+static func material() -> ShaderMaterial:
+	if _material == null:
+		_material = ShaderMaterial.new()
+		_material.shader = load("res://shaders/baked_human.gdshader")
+	return _material
 
 static func _mesh(key: String, maker: Callable) -> ArrayMesh:
 	if not _cache.has(key):
@@ -133,4 +141,80 @@ static func build(role: String, rng: RandomNumberGenerator) -> Npc:
 		_part(hp, leg, Vector3.ZERO)
 		npc.legs.append(hp)
 	npc.phase = rng.randf() * TAU
+	_bake(npc, "%s|%s|%s|%s" % [torso_key, head_key, arm_key, leg_key])
 	return npc
+
+## Merges the six limb meshes into one mesh (one node, one draw call). Each
+## vertex remembers its limb in UV2.x; baked_human.gdshader poses the limbs.
+static func _bake(npc: Npc, key: String) -> void:
+	var mesh: ArrayMesh = _baked.get(key)
+	if mesh == null:
+		var parts := [[npc.hips, 0], [npc.head, 1], [npc.arms[0], 2], [npc.arms[1], 3], [npc.legs[0], 4], [npc.legs[1], 5]]
+		var V := PackedVector3Array()
+		var N := PackedVector3Array()
+		var C := PackedColorArray()
+		var T2 := PackedVector2Array()
+		var I := PackedInt32Array()
+		for part in parts:
+			var pivot: Node3D = part[0]
+			var mi: MeshInstance3D = null
+			for c in pivot.get_children():
+				if c is MeshInstance3D:
+					mi = c
+					break
+			if mi == null:
+				continue
+			# rest-pose transform in npc space (pivots only carry offsets at build time)
+			var xf := Transform3D(Basis(), npc.hips.position)
+			if pivot != npc.hips:
+				xf = xf * Transform3D(Basis(), pivot.position)
+			xf = xf * mi.transform
+			var arr := mi.mesh.surface_get_arrays(0)
+			var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var n := verts.size()
+			var base := V.size()
+			V.append_array(xf * verts)
+			N.append_array(arr[Mesh.ARRAY_NORMAL])
+			C.append_array(arr[Mesh.ARRAY_COLOR])
+			var uv2 := PackedVector2Array()
+			uv2.resize(n)
+			uv2.fill(Vector2(part[1], 0.0))
+			T2.append_array(uv2)
+			var idx = arr[Mesh.ARRAY_INDEX]
+			if idx is PackedInt32Array and (idx as PackedInt32Array).size() > 0:
+				var start := I.size()
+				I.append_array(idx)
+				for j in range(start, I.size()):
+					I[j] += base
+			else:
+				var start2 := I.size()
+				I.resize(start2 + n)
+				for j in n:
+					I[start2 + j] = base + j
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = V
+		a[Mesh.ARRAY_NORMAL] = N
+		a[Mesh.ARRAY_COLOR] = C
+		a[Mesh.ARRAY_TEX_UV2] = T2
+		a[Mesh.ARRAY_INDEX] = I
+		mesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		mesh.surface_set_material(0, material())
+		# poses (sitting, bending, swinging limbs) stay inside this box
+		mesh.custom_aabb = AABB(Vector3(-0.7, -0.1, -0.9), Vector3(1.4, 2.2, 1.8))
+		_baked[key] = mesh
+	for c in npc.get_children():
+		npc.remove_child(c)
+		c.free()
+	var body := MeshInstance3D.new()
+	body.name = "Body"
+	body.mesh = mesh
+	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	npc.add_child(body)
+	npc.body = body
+	npc.hips = null
+	npc.head = null
+	npc.arms.clear()
+	npc.legs.clear()
+	npc.apply_pose()

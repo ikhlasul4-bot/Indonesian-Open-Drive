@@ -9,8 +9,6 @@ var root: Control
 var gauge: SpeedGauge
 var minimap: Minimap
 var map_big := false
-var _gauge_t := 0.0
-var _map_t := 0.0
 var fps_label: Label
 var clock_label: Label
 var weather_label: Label
@@ -31,6 +29,7 @@ var _fps_t := 0.0
 var _help_t := 14.0
 var _touch_layout := false
 var _pause_btn: Button
+var _music: HBoxContainer
 
 func _ready() -> void:
 	layer = 5
@@ -45,6 +44,8 @@ func _ready() -> void:
 	EventBus.camera_mode_changed.connect(_on_cam)
 	EventBus.region_changed.connect(_on_region)
 	EventBus.settings_applied.connect(_apply_layout)
+	# deferred: runs after TouchControls has re-laid itself out
+	Settings.screen_changed.connect(_apply_layout, CONNECT_DEFERRED)
 	AudioManager.track_changed.connect(func(_i): _update_music())
 	AudioManager.music_state_changed.connect(func(_p): _update_music())
 	_update_money()
@@ -73,6 +74,7 @@ func _build() -> void:
 	status.add_child(money_label)
 	# --- music widget (under status)
 	var music := HBoxContainer.new()
+	_music = music
 	music.name = "Music"
 	music.position = Vector2(16, 150)
 	music.add_theme_constant_override("separation", 6)
@@ -176,24 +178,47 @@ func _small_btn(icon_name: String) -> Button:
 func _apply_layout() -> void:
 	_touch_layout = Settings.touch_controls_wanted()
 	var vp := root.get_viewport_rect().size if root.is_inside_tree() else Vector2(1280, 720)
+	var port := vp.y > vp.x
 	if _touch_layout:
-		# Gauge bottom-centre between the steering and pedal clusters.
-		var gs := 170.0
-		_place(gauge, 0.5, 1, Vector2(-gs * 0.5, -gs - 6.0), Vector2(gs, gs))
+		var gs := 150.0 if port else 170.0
+		var touch: TouchControls = game.touch if game and "touch" in game else null
+		if port and touch:
+			# portrait: no room between the thumb clusters, so the gauge
+			# sits centred just above them
+			_place(gauge, 0.5, 1, Vector2(-gs * 0.5, -touch.controls_top - gs - 8.0), Vector2(gs, gs))
+		else:
+			# landscape: bottom-centre between the steering and pedal clusters
+			_place(gauge, 0.5, 1, Vector2(-gs * 0.5, -gs - 6.0), Vector2(gs, gs))
 		help_label.visible = false
 		_place(minimap, 1, 0, Vector2(-186, 70), Vector2(170, 170))
 	else:
-		var gs := 230.0
+		# short screens: smaller gauge and map so they do not overlap
+		var short_screen := vp.y < 600.0
+		var gs := 190.0 if short_screen else 230.0
 		_place(gauge, 1, 1, Vector2(-gs - 16.0, -gs - 16.0), Vector2(gs, gs))
 		help_label.visible = _help_t > 0.0
-		_place(minimap, 1, 0, Vector2(-226, 70), Vector2(210, 210))
-	if vp.y < 500:
-		_place(minimap, 1, 0, Vector2(-156, 66), Vector2(140, 140))
+		var ms := 170.0 if short_screen else 210.0
+		_place(minimap, 1, 0, Vector2(-ms - 16.0, 70), Vector2(ms, ms))
+	# key help: one line on wide screens, wrapped on narrow ones
+	var hw := minf(1100.0, vp.x - 20.0)
+	help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if hw < 1000.0 else TextServer.AUTOWRAP_OFF
+	help_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_place(help_label, 0.5, 1, Vector2(-hw * 0.5, -30), Vector2(hw, 24))
+	# narrow screens: keep the music widget clear of the minimap and the
+	# messages below the top row instead of over it
+	music_title.custom_minimum_size.x = 110.0 if vp.x < 700.0 else 220.0
+	var notes_w := minf(440.0, vp.x - 24.0)
+	var notes_y := 250.0 if vp.x < 700.0 else 12.0
+	_place(_notes, 0.5, 0, Vector2(-notes_w * 0.5, notes_y), Vector2(notes_w, 0))
+	var toast_w := minf(800.0, vp.x - 20.0)
+	_place(_big_toast, 0.5, 0, Vector2(-toast_w * 0.5, 110.0 if vp.x >= 700.0 else notes_y - 50.0), Vector2(toast_w, 50))
+	_big_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if vp.x < 700.0 else TextServer.AUTOWRAP_OFF
 	minimap.meters_per_px = 1.6
 	if map_big:
-		var h := minf(vp.y * 0.78, 560.0)
+		var h := minf(minf(vp.y * 0.78, vp.x * 0.94), 560.0)
 		_place(minimap, 0.5, 0.5, Vector2(-h * 0.5, -h * 0.5 + 10.0), Vector2(h, h))
 		minimap.meters_per_px = 5.0
+	minimap.refresh(true)
 	fps_label.visible = Settings.show_fps
 	minimap.rotate_map = Settings.minimap_rotate
 	help_label.text = tr("HELP_KEYS")
@@ -204,6 +229,11 @@ func toggle_big_map() -> void:
 	_apply_layout()
 
 func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("hud", _pt)
+
+func _process_body(delta: float) -> void:
 	if game == null or game.player == null:
 		return
 	if Input.is_action_just_pressed("toggle_map"):
@@ -227,21 +257,15 @@ func _process(delta: float) -> void:
 	if Settings.speed_unit == "mph":
 		unit = "mph"
 		spd *= 0.621371
+	# The gauge redraws / reshapes text itself, only when a value changes.
+	gauge.max_rpm = p.data.max_rpm
 	gauge.speed = spd
 	gauge.unit = unit
 	gauge.rpm = p.rpm
-	gauge.max_rpm = p.data.max_rpm
 	gauge.gear = p.gear_label()
-	# Custom-drawn widgets are redrawn at a capped rate: rebuilding the minimap
-	# road polylines every frame is a noticeable cost on phones.
-	_gauge_t -= delta
-	if _gauge_t <= 0.0:
-		_gauge_t = 1.0 / 30.0
-		gauge.queue_redraw()
-	_map_t -= delta
-	if _map_t <= 0.0:
-		_map_t = 1.0 / (10.0 if map_big else 20.0)
-		_update_minimap(p)
+	# The minimap only moves/rotates its cached road layer each frame; it
+	# re-draws roads itself when the car has travelled far (see Minimap).
+	_update_minimap(p)
 	# toasts
 	if _cam_t > 0.0:
 		_cam_t -= delta
@@ -264,7 +288,7 @@ func _update_minimap(p: PlayerVehicle) -> void:
 	else:
 		var spd_factor := clampf(p.speed_kmh() / 120.0, 0.0, 1.0)
 		minimap.meters_per_px = lerpf(1.3, 3.0, spd_factor)
-	minimap.queue_redraw()
+	minimap.refresh()
 
 func _update_status() -> void:
 	var h: float = WorldEnv.hour
@@ -312,7 +336,7 @@ func _on_notify(text: String, kind: String) -> void:
 	var l := UiTheme.label(text, 17)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(400, 0)
+	l.custom_minimum_size = Vector2(minf(400.0, root.get_viewport_rect().size.x - 60.0), 0)
 	pc.add_child(l)
 	_notes.add_child(pc)
 	while _notes.get_child_count() > 4:

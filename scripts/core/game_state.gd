@@ -46,6 +46,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("game_state", _pt)
+
+func _process_body(delta: float) -> void:
 	play_time += delta
 	_autosave_timer += delta
 	if _autosave_timer > 45.0:

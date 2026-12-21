@@ -126,6 +126,11 @@ func _build_trap(t: Dictionary) -> void:
 	t["_pos"] = p
 
 func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("challenges", _pt)
+
+func _process_body(delta: float) -> void:
 	if game == null or not WorldEnv.active:
 		return
 	var player: PlayerVehicle = game.player

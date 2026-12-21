@@ -70,9 +70,26 @@ func run_stage() -> bool:
 		5:
 			_vegetation()
 			stage = 6
+		6:
+			_merge_kits()
+			stage = 7
 		_:
 			done = true
 	return done
+
+## Kits that share a material are merged so each costs one draw call:
+## sidewalks / plazas (concrete) and street furniture join the buildings,
+## paddy dikes join the terrain.
+func _merge_kits() -> void:
+	for key in ["concrete", "furniture"]:
+		if cd.kits.has(key):
+			var k: MeshKit = cd.kits[key]
+			if not k.is_empty():
+				cd.kit("bld").append_kit(k)
+			cd.kits.erase(key)
+	if cd.kits.has("terrain_detail") and cd.terrain_kit != null:
+		cd.terrain_kit.append_kit(cd.kits["terrain_detail"])
+		cd.kits.erase("terrain_detail")
 
 func compute_all() -> void:
 	while not run_stage():

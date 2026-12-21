@@ -10,7 +10,7 @@ const RIDE_PRICE := 1_500_000
 
 var stage: ShowroomStage
 var _ui: Control
-var _list: VBoxContainer
+var _list: BoxContainer
 var _money: Label
 var _name: Label
 var _desc: Label
@@ -19,6 +19,9 @@ var _action: Button
 var _tabs: TabContainer
 var _selected_id := ""
 var _list_buttons: Dictionary = {}
+var _built_portrait := false
+var _reloading := false
+static var _keep_selected := ""      # survives the scene reload on rotation
 
 func _ready() -> void:
 	get_tree().paused = false
@@ -35,64 +38,102 @@ func _ready() -> void:
 	_build_ui()
 	EventBus.money_changed.connect(func(_m, _d): _update_money())
 	EventBus.notify.connect(_on_notify)
-	_select(GameState.current_vehicle)
+	var first := _keep_selected if _keep_selected != "" else GameState.current_vehicle
+	_keep_selected = ""
+	_select(first)
+	Settings.screen_changed.connect(func():
+		if Settings.portrait != _built_portrait and not _reloading:
+			# one resize can report several size changes: reload only once
+			_reloading = true
+			_keep_selected = _selected_id
+			get_tree().reload_current_scene.call_deferred())
 
 func _vp() -> Vector2:
 	return _ui.get_viewport_rect().size
 
 func _build_ui() -> void:
 	var compact := _vp().x < 1000.0
+	var port := Settings.portrait
+	_built_portrait = port
 	# top bar
 	var top := HBoxContainer.new()
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top.offset_left = 16
-	top.offset_right = -16
+	top.offset_left = 12 if port else 16
+	top.offset_right = -12 if port else -16
 	top.offset_top = 12
 	_ui.add_child(top)
-	var back := UiTheme.button(tr("BACK"), Vector2(120, 48), 18)
+	var back := UiTheme.button(tr("BACK"), Vector2(100 if port else 120, 48), 18)
 	back.pressed.connect(func(): get_tree().change_scene_to_file.call_deferred(MENU_SCENE))
 	top.add_child(back)
 	var title := UiTheme.label(tr("GARAGE"), 30, UiTheme.ACCENT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.visible = not port          # portrait: no room, the money takes its place
 	top.add_child(title)
-	_money = UiTheme.label("", 22, Color(0.75, 1.0, 0.6))
+	_money = UiTheme.label("", 18 if port else 22, Color(0.75, 1.0, 0.6))
+	if port:
+		_money.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_money.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_money.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top.add_child(_money)
-	var drive := UiTheme.button(tr("DRIVE"), Vector2(150, 48), 20)
+	var drive := UiTheme.button(tr("DRIVE"), Vector2(110 if port else 150, 48), 20)
 	drive.pressed.connect(func(): get_tree().change_scene_to_file.call_deferred(WORLD_SCENE))
 	top.add_child(drive)
-	# vehicle list (left)
+	# vehicle list: left column, or a sideways strip under the top bar in portrait
 	var lp := PanelContainer.new()
-	lp.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	lp.offset_left = 12
-	lp.offset_top = 72
-	lp.offset_bottom = -12
-	lp.offset_right = 12 + (220 if compact else 290)
+	if port:
+		lp.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		lp.offset_left = 12
+		lp.offset_right = -12
+		lp.offset_top = 70
+		lp.offset_bottom = 70 + 86
+	else:
+		lp.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+		lp.offset_left = 12
+		lp.offset_top = 72
+		lp.offset_bottom = -12
+		lp.offset_right = 12 + (220 if compact else 290)
 	_ui.add_child(lp)
 	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	if port:
+		sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_list = HBoxContainer.new()
+	else:
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_list = VBoxContainer.new()
+		_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lp.add_child(sc)
-	_list = VBoxContainer.new()
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 6)
 	sc.add_child(_list)
 	for d in VehicleCatalog.all():
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(0, 60)
+		b.custom_minimum_size = Vector2(190, 60) if port else Vector2(0, 60)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_font_size_override("font_size", 15 if port else 16)
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.toggle_mode = true
 		b.pressed.connect(_select.bind(d.id))
 		_list.add_child(b)
 		_list_buttons[d.id] = b
-	# details + customisation (right)
+	# details + customisation (right; bottom half in portrait)
 	var rp := PanelContainer.new()
-	rp.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	var rw := 330 if compact else 420
-	rp.offset_left = -rw - 12
-	rp.offset_right = -12
-	rp.offset_top = 72
-	rp.offset_bottom = -12
+	if port:
+		rp.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		rp.anchor_top = 0.5
+		rp.offset_top = 0
+		rp.offset_left = 12
+		rp.offset_right = -12
+		rp.offset_bottom = -12
+		# the car fills the gap between the strip and this panel
+		stage.portrait_lift = 0.32
+	else:
+		rp.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+		var rw := 330 if compact else 420
+		rp.offset_left = -rw - 12
+		rp.offset_right = -12
+		rp.offset_top = 72
+		rp.offset_bottom = -12
 	_ui.add_child(rp)
 	var rsc := ScrollContainer.new()
 	rsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -127,6 +168,7 @@ func _build_ui() -> void:
 	hint.offset_top = -34
 	hint.offset_bottom = -10
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.visible = not Settings.portrait     # would sit on the details panel
 	_ui.add_child(hint)
 
 func _update_money() -> void:

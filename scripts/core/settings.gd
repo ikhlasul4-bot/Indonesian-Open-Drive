@@ -57,6 +57,10 @@ var minimap_rotate := true
 
 var _effective := {}
 
+## Screen shape, kept up to date on every resize (see _update_screen()).
+var portrait := false
+signal screen_changed
+
 func _ready() -> void:
 	InputSetup.setup()
 	I18n.install()
@@ -64,6 +68,56 @@ func _ready() -> void:
 	if not FileAccess.file_exists(PATH):
 		graphics_preset = recommended_preset()
 	apply()
+	get_tree().root.size_changed.connect(_update_screen)
+	_update_screen()
+
+## Device pixels per CSS pixel (web) / per dp (Android) / per point (desktop).
+func pixel_ratio() -> float:
+	if OS.has_feature("android"):
+		return maxf(DisplayServer.screen_get_dpi() / 160.0, 1.0)
+	return maxf(DisplayServer.screen_get_scale(), 1.0)
+
+## Picks the UI's design resolution from the physical screen: the layouts are
+## made for a 1280x720 canvas, which makes text and buttons tiny on a phone
+## (and tinier still held upright). Phones get a smaller canvas, so everything
+## is drawn bigger, and portrait screens get a portrait canvas.
+func _update_screen() -> void:
+	var win := get_window()
+	if win == null:
+		return
+	var sz := Vector2(win.size)
+	if sz.x < 2.0 or sz.y < 2.0:
+		return
+	portrait = sz.y > sz.x * 1.05
+	var short_side := minf(sz.x, sz.y) / pixel_ratio()
+	var base_short := 720.0
+	if short_side < 470.0:
+		base_short = 500.0
+	elif short_side < 650.0:
+		base_short = 580.0
+	var long_side := roundf(base_short * 16.0 / 9.0)
+	var base := Vector2i(int(base_short), int(long_side)) if portrait else Vector2i(int(long_side), int(base_short))
+	var changed := win.content_scale_size != base
+	if changed:
+		win.content_scale_size = base
+	# deferred: the viewport's visible rect follows content_scale_size a bit later
+	screen_changed.emit.call_deferred()
+	if changed:
+		var vp := get_viewport()
+		if vp:
+			vp.scaling_3d_scale = effective_render_scale()
+
+## Sets a camera's field of view. Every scene picks its fov for a landscape
+## (16:9) screen; held upright the same vertical fov would leave a narrow
+## keyhole, so portrait screens keep the width instead, at `portrait_factor`
+## times the landscape value (0.85 keeps the road wide without fisheye).
+func apply_fov(cam: Camera3D, vfov: float, portrait_factor := 0.85) -> void:
+	if portrait:
+		cam.keep_aspect = Camera3D.KEEP_WIDTH
+		cam.fov = clampf(vfov * portrait_factor, 1.0, 170.0)
+	else:
+		cam.keep_aspect = Camera3D.KEEP_HEIGHT
+		cam.fov = vfov
 
 ## Picks a starting preset from the platform (weaker defaults on phones/web).
 func recommended_preset() -> String:
@@ -107,21 +161,24 @@ func effective_render_scale() -> float:
 		return max_render_scale()
 	return minf(float(gfx("render_scale")), max_render_scale())
 
-## Highest useful 3D render scale for this screen size and preset.
+## Highest useful 3D render scale for this screen size and preset. The budget
+## counts pixels along the screen's short side, so a phone held upright gets
+## the same sharpness (and about the same pixel count) as held sideways.
 func max_render_scale() -> float:
 	var rows_tbl: Dictionary = MAX_3D_ROWS_MOBILE if is_constrained_device() else MAX_3D_ROWS
-	var rows := float(rows_tbl.get(graphics_preset, 720))
-	var h := float(DisplayServer.window_get_size().y)
-	if h <= 0.0:
-		return 1.0
-	return clampf(rows / h, 0.25, 1.0)
+	return _scale_for_rows(float(rows_tbl.get(graphics_preset, 720)))
 
 ## Lowest scale adaptive resolution may drop to: about 432 rows on phones and
 ## 540 on desktop, so the picture never falls to "90s game" resolution.
 func min_render_scale() -> float:
-	var h := float(DisplayServer.window_get_size().y)
-	var rows := 432.0 if is_constrained_device() else 540.0
-	return clampf(rows / maxf(h, 1.0), 0.25, 1.0)
+	return _scale_for_rows(432.0 if is_constrained_device() else 540.0)
+
+func _scale_for_rows(rows: float) -> float:
+	var sz := Vector2(DisplayServer.window_get_size())
+	var short_side := minf(sz.x, sz.y)
+	if short_side <= 0.0:
+		return 1.0
+	return clampf(rows / short_side, 0.25, 1.0)
 
 func apply() -> void:
 	_rebuild_effective()

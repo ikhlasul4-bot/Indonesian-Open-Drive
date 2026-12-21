@@ -53,6 +53,11 @@ for example by registering street lights, pedestrian spots or parking spots.
   damper suspension, tyre grip with load, weight transfer and slip, engine
   torque curve, gears, drag and rolling resistance.
 
+Traffic vehicles use the same `CarVisual` build, then `CarBaker` merges all
+its parts into one cached mesh per model with the `baked_vehicle` shader.
+Lamps, indicators, beacons, paint and wheel spin are per-instance shader
+uniforms, so a traffic car is one draw call instead of 15–30.
+
 Garage upgrades multiply torque, grip, spring and brake values. Weather
 traction (`WorldEnv.traction`) and surface (road, grass, flood) change the
 grip.
@@ -73,7 +78,13 @@ from `REGION_DENSITY` × `traffic_scale` (the preset).
 ## Pedestrians and events
 * `PedestrianManager` fills spots that chunks publish (warungs, school gates,
   paddies, bus stops, sidewalks). It updates nearby NPCs every frame and
-  distant ones less often.
+  distant ones less often. Spots on the carriageway are pushed to the kerb
+  (or skipped); people at zebra crossings wait at a kerb end and only step
+  onto the road while crossing. A startled pedestrian walks back to their
+  spot afterwards.
+* Each pedestrian is one baked mesh (`HumanFactory`, `baked_human` shader).
+  The walk/idle pose is per-instance uniforms (leg, arm, hip, head angles)
+  applied in the vertex shader.
 * `RoadEventManager` picks weighted random events per region, every so often
   and out of sight. It builds their props and NPCs, registers lane blockers
   with traffic, warns the player, and cleans up after a timer or once the
@@ -86,6 +97,29 @@ from `REGION_DENSITY` × `traffic_scale` (the preset).
 * Global shader uniforms carry wetness, night factor, wind and fog.
 * With adaptive resolution, `GameWorld` adjusts `viewport.scaling_3d_scale`
   in steps, with hysteresis, toward the FPS target.
+* Draw calls are the main CPU cost on the web, so things are merged:
+  traffic cars, pedestrians and signal heads are one mesh each; per chunk,
+  concrete and furniture kits merge into the building mesh and paddy dikes
+  into the terrain detail mesh. Traffic light state is an instance uniform
+  (`traffic_light` shader).
+* Physics interpolation is on: the player car and the camera move on the
+  physics tick and are drawn interpolated. Managers that move things in
+  `_process` switch interpolation off for their subtree.
+
+## Screen sizes and orientation
+* `Settings._update_screen()` picks the UI canvas from the physical screen:
+  a short side under 470 CSS px gets a 500 px canvas, under 650 a 580 px
+  one, else 720. Phones therefore draw all UI larger. A portrait screen gets
+  a portrait canvas. `Settings.screen_changed` fires on every resize.
+* `Settings.apply_fov()` keeps the horizontal field of view on portrait
+  screens (at 0.85× the landscape value), so the road is not a keyhole.
+* The main menu and garage rebuild in a portrait layout when the phone is
+  turned. The settings panel stacks labels above controls. The HUD places
+  the gauge above the touch controls. The touch buttons size from the
+  screen's short side and always fit side by side.
+* The minimap caches road triangles per 800 m tile and merges the tiles in
+  view into one mesh, clipped to the circle by the `map_clip` shader. Markers
+  share one dot texture, so the whole minimap is a few draw calls.
 
 ## Adding a manager
 Create a script with optional `game`, `on_chunk_loaded(coord, chunk)`,

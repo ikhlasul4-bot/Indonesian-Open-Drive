@@ -32,10 +32,11 @@ Notes:
   `html/head_include` makes Android and iOS browsers report at most 2× as
   `devicePixelRatio` (desktop browsers: at most 3×). Phones with 3× screens
   would otherwise make the canvas 2.25× bigger again. Text and UI stay sharp.
-* **The 3D view is sized by pixel rows**, not by a fixed scale. On phones:
-  Low 600, Medium 720, High 900, UHD 1080 rows. Adaptive resolution lowers
-  this while FPS stays under target, but never below 432 rows on phones or
-  540 on desktop. You can turn it off in Settings.
+* **The 3D view is sized by pixels along the screen's short side**, not by a
+  fixed scale, so a phone held upright is as sharp as held sideways. On
+  phones: Low 600, Medium 720, High 900, UHD 1080. Adaptive resolution lowers
+  this while FPS stays under target, but never below 432 on phones or 540 on
+  desktop. You can turn it off in Settings.
 * **World shaders read a baked noise texture**
   (`assets/textures/noise.png`, made by `tools/generate_noise_texture.py`).
   They no longer hash procedural noise per pixel, which saves 4–28 hash
@@ -44,4 +45,14 @@ Notes:
 * **Overdraw is lower on the Low preset.** Rice canopy shells drop from 6 to
   3–5 depending on the preset, and the rain curtain from 3 layers to 2.
 * **Physics catch-up is capped** at 3 steps per frame on the web and on
-  phones. The minimap and gauge redraw at 20/30 Hz.
+  phones.
+* **Few draw calls.** In WebGL every draw call costs CPU time. Traffic cars,
+  pedestrians and traffic lights are single meshes, chunk kits are merged,
+  and the minimap draws its roads as one mesh and its markers as one batch.
+  In a city street on the Low preset, a frame went from about 375 draw calls
+  to about 210. In headless Chromium, CPU time per frame went from about 13 ms
+  to 8–10 ms.
+* **The gauge and minimap only redraw on change.** The gauge text is in Labels
+  that reshape only when the number changes. The needle arc redraws only when
+  the RPM moves visibly. The minimap road mesh is rebuilt only when the car
+  crosses into new 800 m tiles.

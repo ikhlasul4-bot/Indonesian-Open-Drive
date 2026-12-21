@@ -90,11 +90,12 @@ closure, maintenance crew, breakdown, flooding and fallen tree: ✅.
 ## UI
 | Feature | Status | Notes |
 |---|---|---|
-| Main menu, pause, settings, garage, credits, loading screen | ✅ | |
+| Main menu, pause, settings, garage, credits, loading screen | ✅ | Every screen has a landscape and a portrait layout. Phones get a smaller UI canvas, so text and buttons are drawn larger. Checked at 390×844 and 844×390. |
 | HUD | ✅ | Real FPS counter, speed/RPM/gear gauge, clock and period, weather, region, money, music controls, minimap with markers, large map (Tab or tap), challenge timer, notifications. |
 | Settings | ✅ | Low/Medium/High/UHD presets with real engine changes. UHD is clamped on mobile and web. Adaptive resolution, volumes, touch controls mode and size, camera distance, units, language. All settings are saved. |
 | Languages | ✅ | English and Bahasa Indonesia. |
-| Keyboard, gamepad, touch | ✅ | Multitouch was tested with real touch events in Chromium with Android phone emulation (915×412), and with native touch events. |
+| Keyboard, gamepad, touch | ✅ | Multitouch was tested with real touch events in Chromium with Android phone emulation (915×412), and with native touch events. The touch buttons size from the screen's short side and fit a phone held upright. |
+| Portrait (phone held upright) | ✅ 🟡 | The UI, touch controls and camera fov adapt. Tested in emulation (iPhone UA, 390×844), not on a physical phone. Landscape still shows more of the road. |
 | Remapping keys | ❌ | |
 
 ## Platforms

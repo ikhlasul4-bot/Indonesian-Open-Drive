@@ -35,6 +35,11 @@ func setup(v: PlayerVehicle) -> void:
 	v.crashed.connect(_on_crash)
 
 func _process(delta: float) -> void:
+	var _pt := Prof.now()
+	_process_body(delta)
+	Prof.add("vehicle_audio", _pt)
+
+func _process_body(delta: float) -> void:
 	if car == null or not is_instance_valid(car):
 		return
 	var rpm := car.rpm
