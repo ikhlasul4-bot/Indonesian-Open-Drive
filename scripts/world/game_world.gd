@@ -323,9 +323,9 @@ func _update_ambience() -> void:
 	var urban := current_region == "city" or current_region == "suburb"
 	var rain: float = weather_manager.state.get("rain", 0.0)
 	var quiet := 1.0 - clampf(rain * 1.5, 0.0, 1.0)
-	_amb_birds.volume_db = linear_to_db(maxf((1.0 - night) * (0.35 if urban else 1.0) * quiet * 0.5, 0.0001))
-	_amb_night.volume_db = linear_to_db(maxf(night * (0.3 if urban else 1.0) * quiet * 0.55, 0.0001))
-	_amb_city.volume_db = linear_to_db(maxf((0.6 if current_region == "city" else (0.3 if current_region == "suburb" else 0.0)), 0.0001))
+	AudioManager.set_loop_db(_amb_birds, linear_to_db(maxf((1.0 - night) * (0.35 if urban else 1.0) * quiet * 0.5, 0.0001)))
+	AudioManager.set_loop_db(_amb_night, linear_to_db(maxf(night * (0.3 if urban else 1.0) * quiet * 0.55, 0.0001)))
+	AudioManager.set_loop_db(_amb_city, linear_to_db(maxf((0.6 if current_region == "city" else (0.3 if current_region == "suburb" else 0.0)), 0.0001)))
 
 ## Lowers the 3D render scale when the frame rate drops and restores it when
 ## there is headroom; never exceeds the preset's own scale.

@@ -62,7 +62,7 @@ func _build_set() -> void:
 	for x in range(-14, 14):
 		for z in range(-8, 16):
 			var c := Color(0.36, 0.35, 0.33) if (x + z) % 2 == 0 else Color(0.31, 0.3, 0.29)
-			k.add_quad(Vector3(x, 0, z), Vector3(x + 1, 0, z), Vector3(x + 1, 0, z + 1), Vector3(x, 0, z + 1), c)
+			k.add_quad_n(Vector3(x, 0, z), Vector3(x + 1, 0, z), Vector3(x + 1, 0, z + 1), Vector3(x, 0, z + 1), Vector3.UP, c)
 	k.add_cylinder(Transform3D(Basis(), Vector3(0, 0.04, 0)), 3.1, 3.1, 0.08, 48, Color(0.18, 0.18, 0.2))
 	# Back wall with rolling shutter and a sign band
 	k.add_box(Transform3D(Basis(), Vector3(0, 2.6, -6.2)), Vector3(16, 5.2, 0.3), Color(0.82, 0.8, 0.72), Vector2.ZERO, false)

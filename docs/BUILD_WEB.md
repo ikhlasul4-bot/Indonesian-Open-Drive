@@ -52,7 +52,31 @@ Notes:
   In a city street on the Low preset, a frame went from about 375 draw calls
   to about 210. In headless Chromium, CPU time per frame went from about 13 ms
   to 8–10 ms.
+* **Silent sound loops are paused.** Godot decodes and mixes every playing
+  stream, even at -80 dB. On the web build that happens on the main thread.
+  Rain, wind, crickets, birds, city hum, road noise and tyre squeal now pause
+  while they are inaudible. In headless Chromium this cut CPU time per frame
+  from about 12 ms to about 8 ms.
+* **Frame-time readout.** Tap or click the FPS counter to see the frame time,
+  CPU time of the main loop, physics time, draw calls and the 3D resolution.
+  If CPU time is close to the frame time, the phone is CPU-bound. If it is
+  much lower, the GPU (or the browser) is the limit.
 * **The gauge and minimap only redraw on change.** The gauge text is in Labels
   that reshape only when the number changes. The needle arc redraws only when
   the RPM moves visibly. The minimap road mesh is rebuilt only when the car
   crosses into new 800 m tiles.
+
+## Hosts that serve only web file types
+
+Some single-page hosts, such as a Claude artifact, cap each file at 32 MiB
+and refuse unknown types like `.pck`. After exporting the Web preset, run:
+
+```
+python3 tools/pack_artifact.py
+```
+
+This writes `build/artifact`. The engine and game data are stored there as
+gzipped bytes in base64 text (`index.wasm.txt`, `index.pck.txt`). A small
+loader in `index.html` decodes them when the engine asks for them. The service
+worker and web-app manifest are left out, because such hosts do not allow
+them. Upload every file in the folder.

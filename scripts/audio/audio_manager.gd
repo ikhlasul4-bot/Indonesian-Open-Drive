@@ -195,6 +195,16 @@ func play_ui(name: String, volume_db := -4.0) -> void:
 		_ui.volume_db = volume_db
 		_ui.play()
 
+## Sets a loop's volume and pauses it while it would be inaudible. A playing
+## stream is decoded and mixed every frame even at -80 dB; on the web that
+## happens on the main thread, so silent OGG loops (rain on a dry day,
+## crickets at noon) cost frame time for nothing.
+func set_loop_db(p: AudioStreamPlayer, db: float) -> void:
+	p.volume_db = db
+	var silent := db <= -60.0
+	if p.stream_paused != silent:
+		p.stream_paused = silent
+
 ## Creates a looping 2D player attached to `parent` (engine, rain, ambience...).
 func make_loop(parent: Node, path: String, bus := "SFX", volume_db := 0.0) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()

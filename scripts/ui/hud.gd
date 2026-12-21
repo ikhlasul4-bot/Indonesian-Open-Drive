@@ -29,6 +29,7 @@ var _fps_t := 0.0
 var _help_t := 14.0
 var _touch_layout := false
 var _pause_btn: Button
+var _perf_detail := false
 var _music: HBoxContainer
 
 func _ready() -> void:
@@ -55,7 +56,15 @@ func _ready() -> void:
 func _build() -> void:
 	# --- FPS (top-left corner)
 	fps_label = UiTheme.label("FPS --", 14, Color(0.7, 1.0, 0.7))
-	fps_label.position = Vector2(8, 4)
+	fps_label.position = Vector2(8, 2)
+	fps_label.custom_minimum_size = Vector2(110, 24)
+	# tap / click the FPS counter for a frame-time breakdown (to tell a slow
+	# CPU from a slow GPU on a real phone)
+	fps_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	fps_label.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_perf_detail = not _perf_detail
+			_fps_t = 0.0)
 	root.add_child(fps_label)
 	# --- status column (top-left)
 	var status := VBoxContainer.new()
@@ -244,7 +253,19 @@ func _process_body(delta: float) -> void:
 	if _fps_t <= 0.0:
 		_fps_t = 0.25
 		var fps := Engine.get_frames_per_second()
-		fps_label.text = "FPS %d" % fps
+		if _perf_detail:
+			# frame ms, CPU ms of the main loop (on the web this includes issuing
+			# the draw calls), physics ms, draw calls, 3D resolution
+			var vp := root.get_viewport()
+			var px := Vector2(DisplayServer.window_get_size()) * vp.scaling_3d_scale
+			fps_label.text = "FPS %d · %.0f ms · CPU %.1f · fis %.1f · draw %d · 3D %dx%d" % [fps,
+				1000.0 / maxf(fps, 1.0),
+				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+				int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+				int(px.x), int(px.y)]
+		else:
+			fps_label.text = "FPS %d" % fps
 		fps_label.add_theme_color_override("font_color", Color(0.6, 1.0, 0.6) if fps >= 50 else (Color(1.0, 0.9, 0.4) if fps >= 28 else Color(1.0, 0.45, 0.4)))
 		_update_status()
 		var mk: Array = []

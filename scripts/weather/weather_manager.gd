@@ -157,9 +157,11 @@ func _update_rain(rain: float) -> void:
 
 func _update_audio(rain: float) -> void:
 	var lv := lerpf(-60.0, -6.0, clampf(rain * 2.0, 0.0, 1.0)) if rain < 0.6 else lerpf(-6.0, -14.0, (rain - 0.6) / 0.4)
-	_rain_loop_l.volume_db = lv if rain > 0.02 else -80.0
-	_rain_loop_h.volume_db = lerpf(-50.0, -2.0, clampf((rain - 0.4) / 0.6, 0.0, 1.0)) if rain > 0.4 else -80.0
-	_wind_loop.volume_db = lerpf(-34.0, -10.0, clampf(state["wind"], 0.0, 1.0))
+	AudioManager.set_loop_db(_rain_loop_l, lv if rain > 0.02 else -80.0)
+	AudioManager.set_loop_db(_rain_loop_h, lerpf(-50.0, -2.0, clampf((rain - 0.4) / 0.6, 0.0, 1.0)) if rain > 0.4 else -80.0)
+	# calm air is silent: the wind loop only runs when there is wind to hear
+	var wind: float = state["wind"]
+	AudioManager.set_loop_db(_wind_loop, lerpf(-34.0, -10.0, clampf(wind, 0.0, 1.0)) if wind > 0.3 else -80.0)
 
 func _update_thunder(delta: float) -> void:
 	if target != "thunderstorm" or state["dark"] < 0.6:

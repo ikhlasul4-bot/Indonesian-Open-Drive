@@ -51,9 +51,9 @@ func _process_body(delta: float) -> void:
 	_engine_hi.volume_db = lerpf(-40.0, -16.0, clampf((rpm - 2500.0) / 4000.0, 0.0, 1.0) * (0.4 + load * 0.6))
 	var spd := car.speed_kmh()
 	var slip := car.slip_amount
-	_skid.volume_db = lerpf(-50.0, -4.0, clampf(slip, 0.0, 1.0)) if slip > 0.05 and spd > 5.0 else -80.0
+	AudioManager.set_loop_db(_skid, lerpf(-50.0, -4.0, clampf(slip, 0.0, 1.0)) if slip > 0.05 and spd > 5.0 else -80.0)
 	_skid.pitch_scale = lerpf(0.9, 1.08, clampf(spd / 120.0, 0.0, 1.0)) * (0.85 if WorldEnv.wetness > 0.5 else 1.0)
-	_road.volume_db = lerpf(-40.0, -8.0, clampf(spd / 130.0, 0.0, 1.0)) if spd > 4.0 else -80.0
+	AudioManager.set_loop_db(_road, lerpf(-40.0, -8.0, clampf(spd / 130.0, 0.0, 1.0)) if spd > 4.0 else -80.0)
 	_road.pitch_scale = lerpf(0.8, 1.3, clampf(spd / 150.0, 0.0, 1.0))
 	# horn
 	var horn := Input.is_action_pressed("horn") and car.controls_enabled
